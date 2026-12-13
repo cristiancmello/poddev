@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+PODDEV_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+
+source "$PODDEV_ROOT/lib/environment.sh"
+source "$PODDEV_ROOT/lib/compose.sh"
+source "$PODDEV_ROOT/lib/yaml.sh"
+source "$PODDEV_ROOT/lib/services.sh"
+source "$PODDEV_ROOT/lib/infra.sh"
+source "$PODDEV_ROOT/lib/projects.sh"
+source "$PODDEV_ROOT/lib/shared_infra.sh"
+
+show_help() {
+    cat <<'HELP'
+poddev — Podman Development Environments
+
+Uso:
+  poddev <comando>
+
+Comandos:
+  help                      Exibe esta ajuda
+  doctor                    Verifica os pré-requisitos
+  services list             Lista serviços e endpoints
+  services check            Verifica conectividade TCP
+  version                   Exibe a versão
+  infra up                  Inicia a infraestrutura
+  infra down                Para a infraestrutura
+  infra status              Exibe o estado dos serviços
+  project create            Cria um projeto a partir de um template
+  shared-infra create       Cria a infraestrutura compartilhada
+
+Opções:
+  --project <diretório>     Diretório contendo o Compose
+
+Exemplos:
+  poddev doctor
+  poddev services list --project ~/dev-infra
+  poddev services check --project ~/dev-infra
+  poddev project create meu-projeto --template java
+HELP
+}
+
+command_services() {
+    local subcommand="${1:-}"
+    shift || true
+
+    local project_dir="$PWD"
+
+    while (($# > 0)); do
+        case "$1" in
+            --project)
+                if (($# < 2)); then
+                    echo "Informe o diretório do projeto." >&2
+                    return 1
+                fi
+
+                project_dir="$2"
+                shift 2
+                ;;
+            *)
+                echo "Argumento desconhecido: $1" >&2
+                return 1
+                ;;
+        esac
+    done
+
+    if [[ ! -d "$project_dir" ]]; then
+        echo "Diretório inexistente: $project_dir" >&2
+        return 1
+    fi
+
+    project_dir="$(realpath "$project_dir")"
+
+    case "$subcommand" in
+        list)
+            poddev_services_list "$project_dir"
+            ;;
+        check)
+            poddev_services_check "$project_dir"
+            ;;
+        *)
+            echo "Subcomando services desconhecido: $subcommand" >&2
+            return 1
+            ;;
+    esac
+}
+
+command_infra() {
+    local subcommand="${1:-}"
+    shift || true
+
+    local project_dir="$PWD"
+
+    while (($# > 0)); do
+        case "$1" in
+            --project)
+                if (($# < 2)); then
+                    echo "Informe o diretório do projeto." >&2
+                    return 1
+                fi
+
+                project_dir="$2"
+                shift 2
+                ;;
+            *)
+                echo "Argumento desconhecido: $1" >&2
+                return 1
+                ;;
+        esac
+    done
+
+    [[ -d "$project_dir" ]] || {
+        echo "Diretório inexistente: $project_dir" >&2
+        return 1
+    }
+
+    project_dir="$(realpath "$project_dir")"
+
+    case "$subcommand" in
+        up)
+            poddev_infra_up "$project_dir"
+            ;;
+        down)
+            poddev_infra_down "$project_dir"
+            ;;
+        status)
+            poddev_infra_status "$project_dir"
+            ;;
+        *)
+            echo "Subcomando infra desconhecido: $subcommand" >&2
+            return 1
+            ;;
+    esac
+}
+
+command_project() {
+    local subcommand="${1:-}"
+    shift || true
+
+    local project_name="${1:-}"
+    shift || true
+
+    local template_name=""
+
+    while (($# > 0)); do
+        case "$1" in
+            --template)
+                if (($# < 2)); then
+                    echo "Informe o nome do template." >&2
+                    return 1
+                fi
+
+                template_name="$2"
+                shift 2
+                ;;
+            *)
+                echo "Argumento desconhecido: $1" >&2
+                return 1
+                ;;
+        esac
+    done
+
+    case "$subcommand" in
+        create)
+            if [[ -z "$project_name" ]]; then
+                echo "Informe o nome do projeto." >&2
+                return 1
+            fi
+
+            if [[ -z "$template_name" ]]; then
+                echo "Informe o template com --template." >&2
+                return 1
+            fi
+
+            poddev_project_create "$project_name" "$template_name"
+            ;;
+        *)
+            echo "Subcomando project desconhecido: $subcommand" >&2
+            return 1
+            ;;
+    esac
+}
+
+command_shared_infra() {
+    local subcommand="${1:-}"
+    shift || true
+
+    case "$subcommand" in
+        create)
+            poddev_shared_infra_create
+            ;;
+        *)
+            echo "Subcomando shared-infra desconhecido: $subcommand" >&2
+            return 1
+            ;;
+    esac
+}
+
+case "${1:-help}" in
+    doctor)
+        poddev_environment_doctor
+        ;;
+    services)
+        shift
+        command_services "$@"
+        ;;
+    infra)
+        shift
+        command_infra "$@"
+        ;;
+    project)
+        shift
+        command_project "$@"
+        ;;
+    shared-infra)
+        shift
+        command_shared_infra "$@"
+        ;;
+    version)
+        echo "poddev 0.1.0"
+        ;;
+    help|--help|-h)
+        show_help
+        ;;
+    *)
+        echo "Comando desconhecido: $1" >&2
+        echo
+        show_help
+        exit 1
+        ;;
+esac
