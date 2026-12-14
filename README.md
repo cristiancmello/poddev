@@ -85,11 +85,13 @@ poddev/
 
 Adicione o diretório `bin` ao `PATH`.
 
-No arquivo `~/.bashrc`, inclua:
+No arquivo `~/.bashrc`, inclua o caminho do diretório `bin` da instalação do `poddev`. Por exemplo, se o repositório estiver em `~/workspace/poddev`:
 
 ```bash
-export PATH="$HOME/dev/poddev/bin:$PATH"
+export PATH="$HOME/workspace/poddev/bin:$PATH"
 ```
+
+Use o caminho correspondente à localização escolhida para clonar o repositório. Não é necessário utilizar `~/dev`.
 
 Recarregue o shell:
 
