@@ -1,5 +1,17 @@
 #!/usr/bin/env bash
 
+poddev_infra_validate() {
+    local project_dir="$1"
+    local compose_file
+
+    compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    echo "Validating YAML syntax: $compose_file"
+    poddev_yaml_validate "$compose_file" || return 1
+
+    echo "YAML syntax is valid."
+}
+
 poddev_infra_up() {
     local project_dir="$1"
     local compose_file
