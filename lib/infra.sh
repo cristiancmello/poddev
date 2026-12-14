@@ -151,12 +151,36 @@ poddev_infra_logs() {
 poddev_infra_status() {
     local project_dir="$1"
     local compose_file
+    local service_count
     local services
     local containers
     local payload
 
     poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    # An empty services section is valid for poddev: the shared network can
+    # be used by Dev Containers without running infrastructure containers.
+    # Avoid invoking podman-compose here because some versions crash when
+    # the Compose model has services: null.
+    service_count="$(
+        python3 - "$compose_file" <<'PY'
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    config = yaml.safe_load(stream) or {}
+
+services = config.get("services") or {}
+print(len(services))
+PY
+    )" || return 1
+
+    if [[ "$service_count" == "0" ]]; then
+        echo "No active infrastructure services configured."
+        echo "The shared poddev-infra network is managed independently."
+        return 0
+    fi
 
     services="$(
         cd "$project_dir"
