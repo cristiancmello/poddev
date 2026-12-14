@@ -6,10 +6,8 @@ poddev_infra_validate() {
 
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
-    echo "Validating YAML syntax: $compose_file"
-    poddev_yaml_validate "$compose_file" || return 1
-
-    echo "YAML syntax is valid."
+    echo "Validating Compose file: $compose_file"
+    poddev_yaml_validate "$compose_file"
 }
 
 poddev_infra_up() {
