@@ -49,21 +49,35 @@ if not isinstance(services, dict):
 elif not services:
     print("[WARNING] No active services found.")
 
-# Look only inside the top-level services section. This is intentionally
-# heuristic: ordinary comments that look like service keys may be reported.
+# Detect only direct service keys under a top-level services section.
+# This is heuristic; comments that match this shape may still be ordinary comments.
+services_header = re.compile(r"^(?P<comment># ?)?services\\s*:\\s*(?:#.*)?$")
+service_key = re.compile(r"^  # ([A-Za-z0-9_.-]+)\\s*:\\s*(?:#.*)?$")
+commented_service_key = re.compile(r"^#   ([A-Za-z0-9_.-]+)\\s*:\\s*(?:#.*)?$")
+
 in_services = False
+commented_header = False
 commented_services = []
 
 for line in content.splitlines():
-    if re.match(r"^services\s*:\s*(?:#.*)?$", line):
+    header = services_header.match(line)
+    if header:
         in_services = True
+        commented_header = header.group("comment") is not None
         continue
 
-    if in_services and line and not line[0].isspace() and not line.lstrip().startswith("#"):
-        break
-
     if in_services:
-        match = re.match(r"^  #\s*([A-Za-z0-9_.-]+)\s*:\s*(?:#.*)?$", line)
+        if line and not line[0].isspace() and not line.startswith("#"):
+            break
+        if line.startswith("# ") and not commented_header:
+            # A commented top-level key ends the services section.
+            break
+
+        match = (
+            commented_service_key.match(line)
+            if commented_header
+            else service_key.match(line)
+        )
         if match:
             name = match.group(1)
             if name not in commented_services:
