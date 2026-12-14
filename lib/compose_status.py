@@ -12,10 +12,10 @@ def main():
     containers = data.get("containers", [])
 
     if not isinstance(services, dict):
-        raise ValueError("A seção 'services' do Compose é inválida.")
+        raise ValueError("The Compose 'services' section is invalid.")
 
     if not isinstance(containers, list):
-        raise ValueError("A lista de containers é inválida.")
+        raise ValueError("The container list is invalid.")
 
     running = {}
 
@@ -75,5 +75,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        print(f"Erro ao interpretar status: {error}", file=sys.stderr)
+        print(f"Error parsing service status: {error}", file=sys.stderr)
         sys.exit(1)

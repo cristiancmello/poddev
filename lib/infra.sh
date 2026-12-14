@@ -6,7 +6,7 @@ poddev_infra_up() {
 
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
-    echo "Iniciando infraestrutura..."
+    echo "Starting infrastructure..."
     (
         cd "$project_dir"
         podman compose -f "$compose_file" up -d
@@ -26,11 +26,11 @@ poddev_infra_down() {
     )" || return 1
 
     if [[ -z "$containers" ]]; then
-        echo "Infraestrutura já está parada."
+        echo "Infrastructure is already stopped."
         return 0
     fi
 
-    echo "Parando infraestrutura..."
+    echo "Stopping infrastructure..."
 
     (
         cd "$project_dir"
@@ -86,12 +86,12 @@ poddev_infra_create() {
     local template_file="$PODDEV_ROOT/templates/infra/compose.yml"
 
     if [[ ! -f "$template_file" ]]; then
-        echo "Template de infraestrutura inexistente: $template_file" >&2
+        echo "Infrastructure template does not exist: $template_file" >&2
         return 1
     fi
 
     if [[ -e "$target_dir" ]]; then
-        echo "O diretório já existe: $target_dir" >&2
+        echo "Directory already exists: $target_dir" >&2
         return 1
     fi
 
@@ -99,11 +99,11 @@ poddev_infra_create() {
 
     if ! cp "$template_file" "$target_dir/compose.yml"; then
         rm -rf "$target_dir"
-        echo "Falha ao criar a infraestrutura." >&2
+        echo "Failed to create infrastructure." >&2
         return 1
     fi
 
-    echo "Infraestrutura criada com sucesso!"
-    echo "Diretório: $target_dir"
-    echo "Compose: $target_dir/compose.yml"
+    echo "Infrastructure created successfully!"
+    echo "Directory: $target_dir"
+    echo "Compose file: $target_dir/compose.yml"
 }

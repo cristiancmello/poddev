@@ -15,25 +15,25 @@ show_help() {
     cat <<'HELP'
 poddev — Podman Development Environments
 
-Uso:
+Usage:
   poddev <comando>
 
-Comandos:
-  help                      Exibe esta ajuda
-  doctor                    Verifica os pré-requisitos
-  services list             Lista serviços e endpoints
-  services check            Verifica conectividade TCP
-  version                   Exibe a versão
-  infra up                  Inicia a infraestrutura
-  infra down                Para a infraestrutura
-  infra status              Exibe o estado dos serviços
-  project create            Cria um projeto a partir de um template
-  infra create              Cria a estrutura da infraestrutura
+Commands:
+  help                      Show this help
+  doctor                    Check environment prerequisites
+  services list             List services and endpoints
+  services check            Check TCP connectivity
+  version                   Show version
+  infra up                  Start infrastructure
+  infra down                Stop infrastructure
+  infra status              Show service status
+  project create            Create a project from a template
+  infra create              Create the infrastructure structure
 
-Opções:
-  --project <diretório>     Diretório contendo o Compose (comandos services)
+Options:
+  --project <diretório>     Directory containing the Compose file (services commands)
 
-Exemplos:
+Examples:
   poddev doctor
   poddev infra up
   poddev infra status
@@ -53,7 +53,7 @@ command_services() {
         case "$1" in
             --project)
                 if (($# < 2)); then
-                    echo "Informe o diretório do projeto." >&2
+                    echo "Specify the project directory." >&2
                     return 1
                 fi
 
@@ -61,14 +61,14 @@ command_services() {
                 shift 2
                 ;;
             *)
-                echo "Argumento desconhecido: $1" >&2
+                echo "Unknown argument: $1" >&2
                 return 1
                 ;;
         esac
     done
 
     if [[ ! -d "$project_dir" ]]; then
-        echo "Diretório inexistente: $project_dir" >&2
+        echo "Directory does not exist: $project_dir" >&2
         return 1
     fi
 
@@ -82,7 +82,7 @@ command_services() {
             poddev_services_check "$project_dir"
             ;;
         *)
-            echo "Subcomando services desconhecido: $subcommand" >&2
+            echo "Unknown services subcommand: $subcommand" >&2
             return 1
             ;;
     esac
@@ -93,8 +93,8 @@ command_infra() {
     shift || true
 
     if (($# > 0)); then
-        echo "Argumento desconhecido: $1" >&2
-        echo "Os comandos infra sempre utilizam: $PODDEV_ROOT/infra" >&2
+        echo "Unknown argument: $1" >&2
+        echo "Infra commands always use: $PODDEV_ROOT/infra" >&2
         return 1
     fi
 
@@ -106,8 +106,8 @@ command_infra() {
     fi
 
     [[ -d "$project_dir" ]] || {
-        echo "Infraestrutura não encontrada: $project_dir" >&2
-        echo "Execute: poddev infra create" >&2
+        echo "Infrastructure not found: $project_dir" >&2
+        echo "Run: poddev infra create" >&2
         return 1
     }
 
@@ -122,7 +122,7 @@ command_infra() {
             poddev_infra_status "$project_dir"
             ;;
         *)
-            echo "Subcomando infra desconhecido: $subcommand" >&2
+            echo "Unknown infra subcommand: $subcommand" >&2
             return 1
             ;;
     esac
@@ -141,7 +141,7 @@ command_project() {
         case "$1" in
             --template)
                 if (($# < 2)); then
-                    echo "Informe o nome do template." >&2
+                    echo "Specify the template name." >&2
                     return 1
                 fi
 
@@ -149,7 +149,7 @@ command_project() {
                 shift 2
                 ;;
             *)
-                echo "Argumento desconhecido: $1" >&2
+                echo "Unknown argument: $1" >&2
                 return 1
                 ;;
         esac
@@ -158,19 +158,19 @@ command_project() {
     case "$subcommand" in
         create)
             if [[ -z "$project_name" ]]; then
-                echo "Informe o nome do projeto." >&2
+                echo "Specify the project name." >&2
                 return 1
             fi
 
             if [[ -z "$template_name" ]]; then
-                echo "Informe o template com --template." >&2
+                echo "Specify a template with --template." >&2
                 return 1
             fi
 
             poddev_project_create "$project_name" "$template_name"
             ;;
         *)
-            echo "Subcomando project desconhecido: $subcommand" >&2
+            echo "Unknown project subcommand: $subcommand" >&2
             return 1
             ;;
     esac
@@ -200,7 +200,7 @@ case "${1:-help}" in
         show_help
         ;;
     *)
-        echo "Comando desconhecido: $1" >&2
+        echo "Unknown command: $1" >&2
         echo
         show_help
         exit 1
