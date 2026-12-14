@@ -126,6 +126,8 @@ The `infra` commands always operate on the `infra/` directory inside the `poddev
 
 Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a sintaxe YAML e a estrutura básica do Compose. O documento deve ser um mapeamento e `services` deve ser um mapeamento válido; ele pode estar vazio para permitir preparar apenas a rede compartilhada. O comando `validate` executa essa mesma validação sem alterar a infraestrutura.
 
+Before running `ls`, `up`, `down`, `status`, or `logs`, `poddev` validates the YAML syntax and the basic Compose structure. The document must be a mapping, and `services` must be a valid mapping; it may be empty when you only want to prepare the shared network. The `validate` command performs the same checks without changing the infrastructure.
+
 | Comando | Descrição / Description |
 |---|---|
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
@@ -139,6 +141,8 @@ Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a si
 | `poddev infra <service> logs --live` | Acompanha os logs em tempo real / Follows service logs in real time |
 
 Para abrir um shell no serviço PostgreSQL, por exemplo, use `poddev infra postgres sh`. O container precisa estar em execução.
+
+For example, to open a shell in the PostgreSQL service, run `poddev infra postgres sh`. The container must be running.
 
 Para criar a estrutura inicial:  
 To create the initial structure:
@@ -157,6 +161,11 @@ The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infr
 
 A preparação de permissões é opcional e declarada por volume no Compose, sem acoplamento a nomes ou imagens de serviços:
 
+#### Preparação declarativa de volumes | Declarative volume preparation
+
+A preparação de permissões é opcional e declarada por volume no Compose, sem acoplamento a nomes ou imagens de serviços.  
+Permission setup is optional and declared per volume in Compose, without coupling it to service names or images:
+
 ```yaml
 volumes:
   app_data:
@@ -168,16 +177,28 @@ volumes:
 
 O PodDev aplica essas propriedades somente aos volumes que declaram as labels. A propriedade UID/GID é obrigatória quando a preparação é habilitada; o modo é opcional. Se houver alteração, os serviços da infraestrutura são reiniciados para que possam utilizar as permissões corrigidas. Volumes sem essas labels permanecem intocados. A rotina não remove dados e usa o namespace de usuário do Podman rootless. Informe UID/GID e modo somente quando souber quais permissões a aplicação exige.
 
+PodDev applies these properties only to volumes that declare the labels. UID/GID are required when permission setup is enabled; the mode is optional. If any changes are made, infrastructure services are restarted so they can use the corrected permissions. Volumes without these labels are left untouched. This routine does not delete data and uses the rootless Podman user namespace. Set UID/GID and mode only when you know which permissions the application requires.
+
 #### pgAdmin
 
 O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. O pgAdmin funciona sem exigir um arquivo `infra/.env`. Por padrão, use:
+
+#### pgAdmin
+
+O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. O pgAdmin funciona sem exigir um arquivo `infra/.env`. Por padrão, use:  
+The template also includes pgAdmin for managing PostgreSQL through a web browser. pgAdmin works without requiring an `infra/.env` file. By default, use:
 
 - E-mail: `admin@example.com`
 - Senha: `poddev`
 
 Inicie os serviços com `poddev infra up` e acesse [http://localhost:5050](http://localhost:5050). A interface é publicada somente em `127.0.0.1`. Para personalizar as credenciais, você pode definir opcionalmente `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD` no ambiente antes de iniciar o PodDev ou em um arquivo `infra/.env` local (não versionado). Se usar um arquivo, proteja-o com `chmod 600 infra/.env`.
 
+Start the services with `poddev infra up` and open [http://localhost:5050](http://localhost:5050). The interface is published only on `127.0.0.1`. To customize the credentials, you can optionally set `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` in the environment before starting PodDev, or in a local (untracked) `infra/.env` file. If you use a file, protect it with `chmod 600 infra/.env`.
+
 Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servidor PostgreSQL com:
+
+Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servidor PostgreSQL com:  
+Sign in with the configured email and password. On the first visit, register a PostgreSQL server with:
 
 | Campo | Valor |
 |---|---|
@@ -189,6 +210,8 @@ Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servi
 | Password | valor de `POSTGRES_PASSWORD` (padrão: `postgres`) |
 
 O host é `postgres` porque o pgAdmin e o banco se comunicam pela rede interna `poddev-infra`; não use `localhost` nesse cadastro. A interface do pgAdmin é publicada somente em `127.0.0.1:5050`, ficando acessível localmente. O estado e as configurações do pgAdmin são persistidos no volume nomeado `pgadmin_data`.
+
+The host is `postgres` because pgAdmin and the database communicate over the internal `poddev-infra` network; do not use `localhost` in this server registration. The pgAdmin interface is published only on `127.0.0.1:5050` and is therefore accessible locally. pgAdmin state and settings are persisted in the named volume `pgadmin_data`.
 
 #### Exemplo de healthcheck | Healthcheck example
 
