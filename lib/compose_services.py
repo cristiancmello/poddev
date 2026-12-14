@@ -11,7 +11,7 @@ def main():
     services = config.get("services", {})
 
     if not isinstance(services, dict):
-        raise ValueError("A seção 'services' do Compose é inválida.")
+        raise ValueError("The Compose 'services' section is invalid.")
 
     writer = csv.writer(
         sys.stdout,
@@ -70,5 +70,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        print(f"Erro ao interpretar Compose: {error}", file=sys.stderr)
+        print(f"Error parsing Compose file: {error}", file=sys.stderr)
         sys.exit(1)
