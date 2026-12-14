@@ -50,11 +50,40 @@ poddev_infra_validate() {
 poddev_infra_up() {
     local project_dir="$1"
     local compose_file
+    local service_count
+    local network_name="poddev-infra"
 
     poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
-    echo "Starting infrastructure..."
+    # The shared network belongs to poddev, not to the Compose service
+    # lifecycle. Dev Containers need it even when no infra services are enabled.
+    if podman network exists "$network_name"; then
+        echo "Shared network already exists: $network_name"
+    else
+        echo "Creating shared network: $network_name"
+        podman network create "$network_name" || return 1
+    fi
+
+    service_count="$(
+        python3 - "$compose_file" <<'PY'
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    config = yaml.safe_load(stream) or {}
+
+services = config.get("services") or {}
+print(len(services))
+PY
+    )" || return 1
+
+    if [[ "$service_count" == "0" ]]; then
+        echo "No active services configured. Shared network is ready."
+        return 0
+    fi
+
+    echo "Starting infrastructure services..."
     (
         cd "$project_dir"
         podman compose -f "$compose_file" up -d
