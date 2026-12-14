@@ -1,6 +1,9 @@
 {
   "name": "AWS Developer Associate (DVA-C03)",
-  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
   "remoteUser": "vscode",
   "features": {
     "ghcr.io/devcontainers/features/aws-cli:1": {},
