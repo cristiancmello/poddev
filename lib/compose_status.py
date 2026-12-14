@@ -79,7 +79,7 @@ def main():
 
     for service in sorted(services):
         definition = services[service] or {}
-        ports = definition.get("ports") or definition.get("expose") or []
+        ports = (definition.get("ports") or []) + (definition.get("expose") or [])
 
         for port in ports:
             if isinstance(port, dict):
@@ -94,18 +94,18 @@ def main():
             if not target:
                 continue
 
-            name = known_service_names.get(
-                service,
-                service.replace("_", " ").replace("-", " ").title(),
-            )
+            if service == "rabbitmq" and str(target) == "15672":
+                name = "RabbitMQ Management"
+            else:
+                name = known_service_names.get(
+                    service,
+                    service.replace("_", " ").replace("-", " ").title(),
+                )
             endpoint = f"{service}:{target}"
             if protocol != "tcp":
                 endpoint += f"/{protocol}"
 
             connections.append((name, endpoint))
-
-    if "rabbitmq" in services:
-        connections.append(("RabbitMQ Management", "rabbitmq:15672"))
 
     if connections:
         print()
