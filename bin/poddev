@@ -24,6 +24,7 @@ Commands:
   services list             List services and endpoints
   services check            Check TCP connectivity
   version                   Show version
+  infra ls                  List infrastructure services
   infra up                  Start infrastructure
   infra down                Stop infrastructure
   infra status              Show service status
@@ -40,6 +41,7 @@ Options:
 
 Examples:
   poddev doctor
+  poddev infra ls
   poddev infra up
   poddev infra status
   poddev infra postgres logs
@@ -118,13 +120,14 @@ command_infra() {
     }
 
     case "$subcommand" in
-        up|down|status|validate)
+        ls|up|down|status|validate)
             (($# == 0)) || {
                 echo "Unknown argument: $1" >&2
                 echo "Infra commands always use: $project_dir" >&2
                 return 1
             }
             case "$subcommand" in
+                ls) poddev_infra_ls "$project_dir" ;;
                 up) poddev_infra_up "$project_dir" ;;
                 down) poddev_infra_down "$project_dir" ;;
                 status) poddev_infra_status "$project_dir" ;;
