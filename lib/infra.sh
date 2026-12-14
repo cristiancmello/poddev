@@ -262,7 +262,7 @@ poddev_infra_shell() {
         echo "Unknown service: $service" >&2
         echo "Available services:" >&2
         if [[ -n "$services" ]]; then
-            printf '%s\\n' "$services" >&2
+            printf '%s\n' "$services" >&2
         else
             echo "  (none)" >&2
         fi
