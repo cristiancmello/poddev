@@ -82,10 +82,10 @@ volume = (config.get("volumes") or {}).get(volume_source) or {}
 if volume.get("external"):
     name = volume.get("name") or volume_source
 else:
-    project = config.get("name") or os.path.basename(os.path.realpath(os.getcwd()))
+    project = config.get("name") or os.path.basename(os.path.realpath(sys.argv[1]))
     name = volume.get("name") or f"{project}_{volume_source}"
 print(name)
-')" || return 1
+') "$project_dir" || return 1
 
     [[ -n "$volume_name" ]] || return 0
 
