@@ -127,15 +127,10 @@ poddev doctor
 
 | Comando | Descrição |
 |---|---|
+| `poddev infra create` | Cria a estrutura inicial da infraestrutura |
 | `poddev infra up` | Inicia a infraestrutura |
 | `poddev infra down` | Para a infraestrutura |
 | `poddev infra status` | Exibe o estado dos serviços |
-
-### Infraestrutura
-
-| Comando | Descrição |
-|---|---|
-| `poddev infra create` | Cria a estrutura inicial da infraestrutura compartilhada |
 
 O comando:
 
