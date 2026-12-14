@@ -1,5 +1,28 @@
 #!/usr/bin/env bash
 
+poddev_infra_ls() {
+    local project_dir="$1"
+    local compose_file
+    local services
+
+    compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    services="$(
+        cd "$project_dir"
+        podman compose -f "$compose_file" config --services
+    )" || return 1
+
+    if [[ -z "$services" ]]; then
+        echo "No services found."
+        return 0
+    fi
+
+    echo "Infrastructure services:"
+    while IFS= read -r service; do
+        [[ -n "$service" ]] && printf '  - %s\n' "$service"
+    done <<< "$services"
+}
+
 poddev_infra_validate() {
     local project_dir="$1"
     local compose_file
