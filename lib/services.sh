@@ -19,7 +19,7 @@ poddev_services_list() {
     local -A seen=()
 
     [[ -d "$project_dir" ]] || {
-        echo "Diretório inexistente: $project_dir" >&2
+        echo "Directory does not exist: $project_dir" >&2
         return 1
     }
 
@@ -68,7 +68,7 @@ poddev_services_check() {
     local -A service_endpoints=()
 
     [[ -d "$project_dir" ]] || {
-        echo "Diretório inexistente: $project_dir" >&2
+        echo "Directory does not exist: $project_dir" >&2
         return 1
     }
 
@@ -118,20 +118,20 @@ poddev_services_check() {
 
     for name in "${service_order[@]}"; do
         if [[ -z "${service_endpoints[$name]}" ]]; then
-            printf "  [SKIP]    %-20s Sem portas TCP publicadas\n" "$name"
+            printf "  [SKIP]    %-20s No published TCP ports\n" "$name"
         elif [[ "${service_failed[$name]}" == "0" ]]; then
             printf "  [OK]      %-20s %s\n" "$name" "${service_endpoints[$name]}"
         else
-            printf "  [FALHOU]  %-20s %s\n" "$name" "${service_endpoints[$name]}"
+            printf "  [FAILED]  %-20s %s\n" "$name" "${service_endpoints[$name]}"
         fi
     done
 
     echo "========================================"
 
     if [[ "$failed" -eq 0 ]]; then
-        echo "Todos os endpoints TCP publicados estão acessíveis."
+        echo "All published TCP endpoints are reachable."
     else
-        echo "Um ou mais endpoints TCP não estão acessíveis."
+        echo "One or more TCP endpoints are unreachable."
     fi
 
     echo
