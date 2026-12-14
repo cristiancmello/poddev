@@ -68,6 +68,36 @@ def main():
             )
 
     print("=" * 76)
+
+    connection_endpoints = {
+        "postgres": ("PostgreSQL", "postgres:5432"),
+        "redis": ("Redis", "redis:6379"),
+        "rabbitmq": ("RabbitMQ", "rabbitmq:5672"),
+    }
+
+    connections = [
+        connection_endpoints[service]
+        for service in sorted(services)
+        if service in connection_endpoints
+    ]
+
+    if "rabbitmq" in services:
+        connections.append(("RabbitMQ Management", "rabbitmq:15672"))
+
+    if connections:
+        print()
+        print("CONNECTIONS (poddev-infra network)")
+        print("-" * 76)
+        for name, endpoint in connections:
+            print(f"{name:<22} {endpoint}")
+
+    if "rabbitmq" in services:
+        print()
+        print("HOST ACCESS")
+        print("-" * 76)
+        print(f"{'RabbitMQ Management':<22} http://localhost:15672")
+
+    print("=" * 76)
     print()
 
 
