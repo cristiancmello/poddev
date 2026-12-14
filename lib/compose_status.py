@@ -2,6 +2,9 @@
 
 import json
 import sys
+from urllib.parse import urlunsplit
+
+from terminal_links import terminal_link
 
 
 def parse_port_mapping(port):
@@ -39,6 +42,38 @@ def host_address(host_ip):
         return f"[{host_ip}]"
 
     return str(host_ip)
+
+
+def host_access_url(service, target, address, published, protocol):
+    """Build a useful URI for known web and infrastructure services."""
+    if protocol != "tcp":
+        return None
+
+    service = service.lower().replace("_", "-")
+    target = str(target)
+    published = str(published)
+
+    # Service-aware schemes take precedence over port-based web detection.
+    if service in {"postgres", "postgresql"} or target == "5432":
+        scheme = "postgresql"
+    elif service == "redis" or target == "6379":
+        scheme = "redis"
+    elif service in {"mysql", "mariadb"} or target == "3306":
+        scheme = "mysql"
+    elif service in {"mongodb", "mongo"} or target == "27017":
+        scheme = "mongodb"
+    elif service == "rabbitmq" and target == "5672":
+        scheme = "amqp"
+    elif service in {"pgadmin", "adminer", "grafana", "prometheus", "kibana"}:
+        scheme = "http"
+    elif published in {"443", "8443"}:
+        scheme = "https"
+    elif published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
+        scheme = "http"
+    else:
+        return None
+
+    return urlunsplit((scheme, f"{address}:{published}", "", "", ""))
 
 
 def main():
@@ -148,7 +183,14 @@ def main():
                 if protocol != "tcp":
                     host_endpoint += f"/{protocol}"
 
-                host_access.append((name, host_endpoint))
+                url = host_access_url(
+                    service,
+                    target,
+                    address,
+                    published,
+                    protocol,
+                )
+                host_access.append((name, host_endpoint, url))
 
     if connections:
         print()
@@ -161,8 +203,9 @@ def main():
         print()
         print("HOST ACCESS")
         print("-" * 76)
-        for name, endpoint in host_access:
-            print(f"{name:<22} {endpoint}")
+        for name, endpoint, url in host_access:
+            link = terminal_link(url, endpoint) if url else endpoint
+            print(f"{name:<22} {link}")
 
     print("=" * 76)
     print()
