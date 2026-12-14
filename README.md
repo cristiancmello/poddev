@@ -55,15 +55,14 @@ poddev/
 │   ├── services.sh
 │   ├── infra.sh
 │   ├── projects.sh
-│   ├── shared_infra.sh
 │   ├── compose_services.py
 │   └── compose_status.py
 ├── templates/
 │   ├── java/
 │   │   └── devcontainer.json
-│   └── shared-infra/
+│   └── infra/
 │       └── compose.yml
-├── shared-infra/
+├── infra/
 │   └── compose.yml
 ├── tests/
 └── README.md
@@ -128,30 +127,25 @@ poddev doctor
 
 | Comando | Descrição |
 |---|---|
+| `poddev infra create` | Cria a estrutura inicial da infraestrutura |
 | `poddev infra up` | Inicia a infraestrutura |
 | `poddev infra down` | Para a infraestrutura |
 | `poddev infra status` | Exibe o estado dos serviços |
 
-### Shared Infrastructure
-
-| Comando | Descrição |
-|---|---|
-| `poddev shared-infra create` | Cria a estrutura inicial da infraestrutura compartilhada |
-
 O comando:
 
 ```bash
-poddev shared-infra create
+poddev infra create
 ```
 
 Cria o diretório fixo:
 
 ```text
-~/dev/poddev/shared-infra/
+~/dev/poddev/infra/
 └── compose.yml
 ```
 
-O arquivo Compose é gerado a partir do template `templates/shared-infra/compose.yml`.
+O arquivo Compose é gerado a partir do template `templates/infra/compose.yml`.
 
 Atualmente, o template contém um serviço de exemplo:
 
@@ -226,13 +220,13 @@ A criação de projetos possui algumas proteções:
 Os comandos `poddev infra up|down|status` sempre operam sobre o Compose localizado em:
 
 ```text
-~/dev/poddev/shared-infra/
+~/dev/poddev/infra/
 ```
 
 Não é necessário informar `--project` para gerenciar a infraestrutura compartilhada. Se o diretório ainda não existir, crie-o primeiro:
 
 ```bash
-poddev shared-infra create
+poddev infra create
 ```
 
 A opção `--project <diretório>` permanece disponível apenas nos comandos `services`, para consultar serviços de um Compose específico.
@@ -247,7 +241,7 @@ A organização recomendada separa a ferramenta, a infraestrutura compartilhada 
     ├── bin/
     ├── lib/
     ├── templates/
-    └── shared-infra/
+    └── infra/
         └── compose.yml
 
 ~/dev-infra/
@@ -264,16 +258,16 @@ A organização recomendada separa a ferramenta, a infraestrutura compartilhada 
 
 Contém a CLI, seus módulos e os templates utilizados na criação dos ambientes.
 
-Também contém o diretório `shared-infra`, destinado à infraestrutura compartilhada.
+Também contém o diretório `infra`, destinado à infraestrutura compartilhada.
 
-### shared-infra
+### infra
 
 É a nova localização planejada para centralizar a infraestrutura utilizada pelos projetos de desenvolvimento.
 
 Sua criação é feita por:
 
 ```bash
-poddev shared-infra create
+poddev infra create
 ```
 
 Atualmente, contém apenas um Compose de exemplo com Nginx. A composição definitiva dos serviços e a migração da infraestrutura existente ainda serão implementadas.
@@ -288,7 +282,7 @@ Contém a infraestrutura compartilhada atualmente em utilização, como:
 
 Os serviços são definidos no Compose e podem ser utilizados por diferentes projetos.
 
-O diretório `dev-infra` continua sendo utilizado pelos comandos operacionais documentados neste README até que a migração para `shared-infra` seja implementada e validada.
+O diretório `dev-infra` continua sendo utilizado pelos comandos operacionais documentados neste README até que a migração para `infra` seja implementada e validada.
 
 ### projects
 
@@ -354,7 +348,7 @@ redis                RUNNING        HEALTHY          6379
 ### 6.5. Verificar a conectividade
 
 ```bash
-poddev services check --project ~/dev/poddev/shared-infra
+poddev services check --project ~/dev/poddev/infra
 ```
 
 Esse comando verifica se os endpoints TCP publicados estão acessíveis pelo WSL2.
@@ -362,7 +356,7 @@ Esse comando verifica se os endpoints TCP publicados estão acessíveis pelo WSL
 Para listar os serviços e suas portas:
 
 ```bash
-poddev services list --project ~/dev/poddev/shared-infra
+poddev services list --project ~/dev/poddev/infra
 ```
 
 ### 6.6. Criar um projeto
@@ -536,14 +530,14 @@ python3 -m json.tool ~/dev/poddev/templates/java/devcontainer.json
 Para validar o Compose da infraestrutura compartilhada:
 
 ```bash
-podman compose -f ~/dev/poddev/shared-infra/compose.yml config
+podman compose -f ~/dev/poddev/infra/compose.yml config
 ```
 
 Depois das alterações, execute os comandos relevantes:
 
 ```bash
 poddev doctor
-poddev services list --project ~/dev/poddev/shared-infra
+poddev services list --project ~/dev/poddev/infra
 poddev services check --project ~/dev-infra
 poddev infra status --project ~/dev-infra
 ```
@@ -559,7 +553,7 @@ poddev project create teste-java --template java
 Para validar a criação da infraestrutura compartilhada:
 
 ```bash
-poddev shared-infra create
+poddev infra create
 ```
 
 ## 11. Roadmap
@@ -571,15 +565,15 @@ poddev shared-infra create
 | `services` | Descoberta e verificação de serviços | Implementado |
 | `infra` | Gerenciamento da infraestrutura atual | Implementado |
 | `projects` | Criação de projetos a partir de templates | Parcialmente implementado |
-| `shared-infra` | Criação da estrutura da infraestrutura compartilhada | Parcialmente implementado |
+| `infra` | Criação da estrutura da infraestrutura compartilhada | Parcialmente implementado |
 | `network` | Gerenciamento de redes | Futuro |
 | `maintenance` | Inspeção e manutenção de recursos | Futuro |
 
 O módulo `projects` possui atualmente a funcionalidade `project create`, com suporte ao template Java.
 
-O módulo `shared-infra` possui atualmente a funcionalidade `shared-infra create`, que gera um Compose inicial com um serviço Nginx de exemplo.
+O módulo `infra` possui atualmente a funcionalidade `infra create`, que gera um Compose inicial com um serviço Nginx de exemplo.
 
-Próximas etapas previstas para `shared-infra`:
+Próximas etapas previstas para `infra`:
 
 - Definir os serviços que farão parte da infraestrutura compartilhada.
 - Integrar o gerenciamento da nova localização aos comandos de infraestrutura.
