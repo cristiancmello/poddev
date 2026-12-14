@@ -66,6 +66,8 @@ poddev/
 ├── templates/
 │   ├── java/
 │   │   └── devcontainer.json
+│   ├── aws-dva-c03/
+│   │   └── devcontainer.json
 │   └── infra/
 │       └── compose.yml
 ├── infra/
@@ -197,15 +199,26 @@ Create a project from a template:
 poddev project create meu-projeto --template java
 ```
 
-O diretório do projeto é criado dentro do diretório atual. O template Java gera `.devcontainer/devcontainer.json`.  
-The project directory is created inside the current directory. The Java template generates `.devcontainer/devcontainer.json`.
+O diretório do projeto é criado dentro do diretório atual. Os templates geram `.devcontainer/devcontainer.json`.  
+The project directory is created inside the current directory. Templates generate `.devcontainer/devcontainer.json`.
 
-Template disponível atualmente:  
-Currently available template:
+Para criar um ambiente de estudos para a certificação AWS Certified Developer – Associate (DVA-C03):  
+To create a study environment for the AWS Certified Developer – Associate (DVA-C03) certification:
+
+```bash
+poddev project create aws-study --template aws-dva-c03
+```
+
+O template inclui Python 3.13, AWS CLI, boto3, Node.js LTS e extensões do AWS Toolkit para VS Code. Ele não instala Docker ou Podman no Dev Container, não compartilha o socket do Podman e não cria uma aplicação de exemplo. Configure as credenciais AWS de forma segura no ambiente conforme seu fluxo de trabalho; não grave chaves no template ou no repositório.  
+The template includes Python 3.13, AWS CLI, boto3, Node.js LTS, and AWS Toolkit extensions for VS Code. It does not install Docker or Podman in the Dev Container, expose the Podman socket, or create a sample application. Configure AWS credentials securely in the environment according to your workflow; do not store keys in the template or repository.
+
+Templates disponíveis:  
+Available templates:
 
 | Template | Descrição / Description |
 |---|---|
 | `java` | Ambiente Java baseado em Dev Containers / Java environment based on Dev Containers |
+| `aws-dva-c03` | Ambiente Python com AWS CLI, boto3 e Node.js para estudos da certificação AWS Certified Developer – Associate / Python environment with AWS CLI, boto3, and Node.js for AWS Certified Developer – Associate study |
 
 ## 5. Organização | Layout
 
@@ -327,6 +340,7 @@ Check Python scripts and the template JSON:
 ```bash
 python3 -m py_compile lib/*.py
 python3 -m json.tool templates/java/devcontainer.json
+python3 -m json.tool templates/aws-dva-c03/devcontainer.json
 ```
 
 Valide a sintaxe YAML da infraestrutura:  
