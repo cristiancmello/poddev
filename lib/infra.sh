@@ -61,7 +61,7 @@ poddev_infra_prepare_rabbitmq_volume() {
         podman compose -f "$compose_file" config
     )" || return 1
 
-    volume_name="$(printf '%s\\n' "$rendered" | python3 -c '
+    volume_name="$(printf '%s\n' "$rendered" | python3 -c '
 import os
 import sys
 import yaml
