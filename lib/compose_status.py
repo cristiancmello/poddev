@@ -86,10 +86,13 @@ def main():
                 target = port.get("target")
                 protocol = port.get("protocol", "tcp")
             else:
-                value = str(port)
-                target, separator, protocol = value.partition("/")
+                value, separator, protocol = str(port).partition("/")
                 if not separator:
                     protocol = "tcp"
+
+                # In short syntax, the final segment is the container port:
+                # "8080:80" and "127.0.0.1:8080:80" both resolve to "80".
+                target = value.rsplit(":", 2)[-1]
 
             if not target:
                 continue
