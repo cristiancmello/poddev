@@ -10,7 +10,8 @@
   },
   "remoteUser": "vscode",
   "runArgs": [
-    "--network=poddev-infra"
+    "--network=poddev-infra",
+    "--tmpfs=/tmp:rw,nosuid,nodev,mode=1777"
   ],
   "customizations": {
     "vscode": {
