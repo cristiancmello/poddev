@@ -60,3 +60,4 @@ volumes:
 networks:
   poddev-infra:
     name: poddev-infra
+    external: true
