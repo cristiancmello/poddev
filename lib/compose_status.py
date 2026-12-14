@@ -102,8 +102,10 @@ def main():
             else:
                 name = known_service_names.get(
                     service,
-                    service.replace("_", " ").replace("-", " ").title(),
+                    service.replace("_", " ").replace("-", " "),
                 )
+
+            name = name.lower()
             endpoint = f"{service}:{target}"
             if protocol != "tcp":
                 endpoint += f"/{protocol}"
