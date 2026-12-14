@@ -138,8 +138,8 @@ poddev infra create
 O comando cria `infra/compose.yml` a partir de `templates/infra/compose.yml`. Ele não inicia containers. Diretórios existentes não são sobrescritos.  
 The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It does not start containers. Existing directories are not overwritten.
 
-O template atual contém um serviço Nginx de exemplo, destinado a validar a estrutura inicial.  
-The current template contains an example Nginx service to validate the initial structure.
+O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `dev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados.  
+The template provides PostgreSQL, Redis, and RabbitMQ on the shared `dev-infra` network used by the Java template. Data is persisted in named volumes.
 
 ### Serviços | Services
 
