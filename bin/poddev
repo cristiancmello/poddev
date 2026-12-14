@@ -42,7 +42,8 @@ Examples:
   poddev infra up
   poddev infra status
   poddev infra postgres logs
-  poddev infra postgres logs --live
+  poddev infra php logs
+  poddev infra nginx logs --live
   poddev services list --project ~/dev/poddev/infra
   poddev services check --project ~/dev/poddev/infra
   poddev project create meu-projeto --template java
@@ -128,7 +129,7 @@ command_infra() {
                 status) poddev_infra_status "$project_dir" ;;
             esac
             ;;
-        postgres|redis|rabbitmq)
+        *)
             local service="$subcommand"
             local action="${1:-}"
             shift || true
@@ -157,10 +158,6 @@ command_infra() {
             done
 
             poddev_infra_logs "$project_dir" "$service" "$live"
-            ;;
-        *)
-            echo "Unknown infra subcommand: $subcommand" >&2
-            return 1
             ;;
     esac
 }
