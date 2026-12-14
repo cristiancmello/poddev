@@ -170,20 +170,14 @@ O PodDev aplica essas propriedades somente aos volumes que declaram as labels. A
 
 #### pgAdmin
 
-O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. Antes de iniciar a infraestrutura, crie `infra/.env` (esse diretório é ignorado pelo Git) e defina uma senha forte:
+O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. O pgAdmin funciona sem exigir um arquivo `infra/.env`. Por padrão, use:
 
-```dotenv
-PGADMIN_DEFAULT_EMAIL=admin@poddev.local
-PGADMIN_DEFAULT_PASSWORD=coloque-uma-senha-forte-aqui
-```
+- E-mail: `admin@poddev.local`
+- Senha: `poddev`
 
-Proteja o arquivo local:
+Inicie os serviços com `poddev infra up` e acesse [http://localhost:5050](http://localhost:5050). A interface é publicada somente em `127.0.0.1`. Para personalizar as credenciais, você pode definir opcionalmente `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD` no ambiente antes de iniciar o PodDev ou em um arquivo `infra/.env` local (não versionado). Se usar um arquivo, proteja-o com `chmod 600 infra/.env`.
 
-```bash
-chmod 600 infra/.env
-```
-
-Inicie os serviços com `poddev infra up` e acesse [http://localhost:5050](http://localhost:5050). Entre com o e-mail e a senha definidos acima. No primeiro acesso, registre um servidor PostgreSQL com:
+Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servidor PostgreSQL com:
 
 | Campo | Valor |
 |---|---|
