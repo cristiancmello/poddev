@@ -67,7 +67,8 @@ poddev/
 │   ├── java/
 │   │   └── devcontainer.json
 │   ├── aws-dva-c03/
-│   │   └── devcontainer.json
+│   │   ├── devcontainer.json
+│   │   └── Dockerfile
 │   └── infra/
 │       └── compose.yml
 ├── infra/
@@ -209,8 +210,8 @@ To create a study environment for the AWS Certified Developer – Associate (DVA
 poddev project create aws-study --template aws-dva-c03
 ```
 
-O template inclui Python 3.13, AWS CLI, boto3, Node.js LTS e extensões do AWS Toolkit para VS Code. Ele não instala Docker ou Podman no Dev Container, não compartilha o socket do Podman e não cria uma aplicação de exemplo. Configure as credenciais AWS de forma segura no ambiente conforme seu fluxo de trabalho; não grave chaves no template ou no repositório.  
-The template includes Python 3.13, AWS CLI, boto3, Node.js LTS, and AWS Toolkit extensions for VS Code. It does not install Docker or Podman in the Dev Container, expose the Podman socket, or create a sample application. Configure AWS credentials securely in the environment according to your workflow; do not store keys in the template or repository.
+O template inclui Python 3.13, AWS CLI, boto3, Node.js LTS e extensões do AWS Toolkit para VS Code. Um Dockerfile derivado da imagem oficial restaura as permissões convencionais de `/tmp` (`1777`), necessárias para o helper do Dev Containers. Ele não instala Docker ou Podman no Dev Container, não compartilha o socket do Podman e não cria uma aplicação de exemplo. Configure as credenciais AWS de forma segura no ambiente conforme seu fluxo de trabalho; não grave chaves no template ou no repositório.  
+The template includes Python 3.13, AWS CLI, boto3, Node.js LTS, and AWS Toolkit extensions for VS Code. A Dockerfile based on the official image restores the conventional `/tmp` permissions (`1777`) required by the Dev Containers helper. It does not install Docker or Podman in the Dev Container, expose the Podman socket, or create a sample application. Configure AWS credentials securely in the environment according to your workflow; do not store keys in the template or repository.
 
 Templates disponíveis:  
 Available templates:
