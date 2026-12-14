@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 poddev_project_create() {
@@ -26,7 +25,7 @@ poddev_project_create() {
 
     mkdir -p "$project_dir/.devcontainer" || return 1
 
-    if ! cp "$template_file" "$project_dir/.devcontainer/devcontainer.json"; then
+    if ! cp -R "$template_dir/." "$project_dir/.devcontainer/"; then
         rm -rf "$project_dir"
         echo "Failed to create project." >&2
         return 1
