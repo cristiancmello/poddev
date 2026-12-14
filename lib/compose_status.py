@@ -69,17 +69,40 @@ def main():
 
     print("=" * 76)
 
-    connection_endpoints = {
-        "postgres": ("PostgreSQL", "postgres:5432"),
-        "redis": ("Redis", "redis:6379"),
-        "rabbitmq": ("RabbitMQ", "rabbitmq:5672"),
+    known_service_names = {
+        "postgres": "PostgreSQL",
+        "redis": "Redis",
+        "rabbitmq": "RabbitMQ",
     }
 
-    connections = [
-        connection_endpoints[service]
-        for service in sorted(services)
-        if service in connection_endpoints
-    ]
+    connections = []
+
+    for service in sorted(services):
+        definition = services[service] or {}
+        ports = definition.get("ports") or definition.get("expose") or []
+
+        for port in ports:
+            if isinstance(port, dict):
+                target = port.get("target")
+                protocol = port.get("protocol", "tcp")
+            else:
+                value = str(port)
+                target, separator, protocol = value.partition("/")
+                if not separator:
+                    protocol = "tcp"
+
+            if not target:
+                continue
+
+            name = known_service_names.get(
+                service,
+                service.replace("_", " ").replace("-", " ").title(),
+            )
+            endpoint = f"{service}:{target}"
+            if protocol != "tcp":
+                endpoint += f"/{protocol}"
+
+            connections.append((name, endpoint))
 
     if "rabbitmq" in services:
         connections.append(("RabbitMQ Management", "rabbitmq:15672"))
