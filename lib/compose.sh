@@ -16,7 +16,7 @@ poddev_compose_find_file() {
         fi
     done
 
-    echo "Nenhum arquivo Compose encontrado em: $project_dir" >&2
+    echo "No Compose file found in: $project_dir" >&2
     return 1
 }
 
