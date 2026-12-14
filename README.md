@@ -203,6 +203,19 @@ poddev project create meu-projeto --template java
 O diretório do projeto é criado dentro do diretório atual. Os templates geram `.devcontainer/devcontainer.json`.  
 The project directory is created inside the current directory. Templates generate `.devcontainer/devcontainer.json`.
 
+O template `java` instala Java 25, Maven e Gradle no Dev Container. Ambos ficam disponíveis no terminal (`mvn` e `gradle`). Para projetos que incluem Maven Wrapper (`./mvnw`) ou Gradle Wrapper (`./gradlew`), prefira os wrappers para respeitar a versão definida pelo próprio projeto.  
+The `java` template installs Java 25, Maven, and Gradle in the Dev Container. Both are available in the terminal (`mvn` and `gradle`). For projects that include Maven Wrapper (`./mvnw`) or Gradle Wrapper (`./gradlew`), prefer the wrappers to honor the version defined by the project.
+
+Verifique as ferramentas após abrir o Dev Container:  
+Verify the tools after opening the Dev Container:
+
+```bash
+java -version
+mvn --version
+gradle --version
+```
+
+
 Para criar um ambiente de estudos para a certificação AWS Certified Developer – Associate (DVA-C03):  
 To create a study environment for the AWS Certified Developer – Associate (DVA-C03) certification:
 
