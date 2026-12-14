@@ -121,6 +121,8 @@ poddev doctor
 Os comandos `infra` sempre operam sobre o diretório `infra/` dentro da instalação do `poddev`.  
 The `infra` commands always operate on the `infra/` directory inside the `poddev` installation.
 
+Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a sintaxe YAML e a estrutura básica do Compose. Se o documento não for um mapeamento, se `services` estiver ausente, vazio ou inválido, o comando é interrompido antes de chamar o Podman Compose. O comando `validate` executa essa mesma validação sem alterar a infraestrutura.
+
 | Comando | Descrição / Description |
 |---|---|
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
