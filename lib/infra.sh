@@ -81,7 +81,7 @@ for key, volume in (config.get("volumes") or {}).items():
         raise SystemExit(f"Volume {key}: poddev.volume.mode must be an octal mode, e.g. 0700.")
     name = volume.get("name") or (key if volume.get("external") else f"{project}_{key}")
     print("|".join((str(name), str(uid), str(gid), str(mode))))
-') "$project_dir")" || return 1
+' "$project_dir")" || return 1
 
     [[ -n "$volume_specs" ]] || return 0
 
