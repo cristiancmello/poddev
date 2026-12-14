@@ -138,8 +138,8 @@ poddev infra create
 O comando cria `infra/compose.yml` a partir de `templates/infra/compose.yml`. Ele não inicia containers. Diretórios existentes não são sobrescritos.  
 The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It does not start containers. Existing directories are not overwritten.
 
-O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `dev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados.  
-The template provides PostgreSQL, Redis, and RabbitMQ on the shared `dev-infra` network used by the Java template. Data is persisted in named volumes.
+O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados.  
+The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes.
 
 ### Serviços | Services
 
@@ -239,8 +239,8 @@ The command uses `podman compose stop`, preserving containers, volumes, data, an
 
 ## 7. Conectividade | Connectivity
 
-O template Java conecta o Dev Container à rede Podman compartilhada `dev-infra`.  
-The Java template connects the Dev Container to the shared Podman network `dev-infra`.
+O template Java conecta o Dev Container à rede Podman compartilhada `poddev-infra`.  
+The Java template connects the Dev Container to the shared Podman network `poddev-infra`.
 
 Dentro de um Dev Container conectado a essa rede, use os nomes DNS dos serviços e suas portas internas.  
 Inside a Dev Container connected to this network, use service DNS names and their internal ports.
