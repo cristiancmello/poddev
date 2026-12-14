@@ -10,17 +10,17 @@ poddev_project_create() {
     local template_file="$template_dir/devcontainer.json"
 
     if [[ ! "$project_name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
-        echo "Nome de projeto inválido: $project_name" >&2
+        echo "Invalid project name: $project_name" >&2
         return 1
     fi
 
     if [[ ! -f "$template_file" ]]; then
-        echo "Template inexistente: $template_name" >&2
+        echo "Template does not exist: $template_name" >&2
         return 1
     fi
 
     if [[ -e "$project_dir" ]]; then
-        echo "O diretório já existe: $project_dir" >&2
+        echo "Directory already exists: $project_dir" >&2
         return 1
     fi
 
@@ -28,11 +28,11 @@ poddev_project_create() {
 
     if ! cp "$template_file" "$project_dir/.devcontainer/devcontainer.json"; then
         rm -rf "$project_dir"
-        echo "Falha ao criar o projeto." >&2
+        echo "Failed to create project." >&2
         return 1
     fi
 
-    echo "Projeto criado com sucesso!"
-    echo "Diretório: $project_dir"
+    echo "Project created successfully!"
+    echo "Directory: $project_dir"
     echo "Template: $template_name"
 }
