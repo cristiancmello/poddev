@@ -5,6 +5,10 @@
     "context": "."
   },
   "remoteUser": "vscode",
+  "runArgs": [
+    "--tmpfs",
+    "/tmp:rw,exec,nosuid,nodev,mode=1777"
+  ],
   "features": {
     "ghcr.io/devcontainers/features/aws-cli:1": {},
     "ghcr.io/devcontainers/features/node:1": {
