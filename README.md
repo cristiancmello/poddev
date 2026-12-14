@@ -111,7 +111,7 @@ poddev doctor
 ### Geral | General
 
 | Comando | Descrição / Description |
-|---|---|---|---|
+|---|---|
 | `poddev help` | Exibe a ajuda / Shows help |
 | `poddev version` | Exibe a versão / Shows the version |
 | `poddev doctor` | Verifica os pré-requisitos / Checks prerequisites |
@@ -121,8 +121,8 @@ poddev doctor
 Os comandos `infra` sempre operam sobre o diretório `infra/` dentro da instalação do `poddev`.  
 The `infra` commands always operate on the `infra/` directory inside the `poddev` installation.
 
-| Comando | Command | Descrição | Description |
-|---|---|---|---|
+| Comando | Descrição / Description |
+|---|---|
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
 | `poddev infra up` | Inicia os serviços / Starts the services |
 | `poddev infra down` | Para os serviços / Stops the services |
@@ -146,8 +146,8 @@ The current template contains an example Nginx service to validate the initial s
 Os comandos `services` consultam o Compose do diretório atual por padrão. Use `--project` para informar outro diretório.  
 The `services` commands inspect the Compose file in the current directory by default. Use `--project` to specify another directory.
 
-| Comando | Command | Descrição | Description |
-|---|---|---|---|
+| Comando | Descrição / Description |
+|---|---|
 | `poddev services list` | Lista serviços e endpoints publicados / Lists services and published endpoints |
 | `poddev services check` | Verifica a conectividade TCP / Checks TCP connectivity |
 
@@ -174,8 +174,8 @@ The project directory is created inside the current directory. The Java template
 Template disponível atualmente:  
 Currently available template:
 
-| Template | Descrição | Description |
-|---|---|---|
+| Template | Descrição / Description |
+|---|---|
 | `java` | Ambiente Java baseado em Dev Containers / Java environment based on Dev Containers |
 
 ## 5. Organização | Layout
@@ -246,7 +246,7 @@ Dentro de um Dev Container conectado a essa rede, use os nomes DNS dos serviços
 Inside a Dev Container connected to this network, use service DNS names and their internal ports.
 
 | Serviço / Service | Host | Porta / Port |
-|---|---|---|---:|---:|
+|---|---:|---|
 | PostgreSQL | `postgres` | 5432 |
 | Redis | `redis` | 6379 |
 | RabbitMQ | `rabbitmq` | 5672 |
@@ -320,7 +320,7 @@ poddev services check --project infra
 ## 9. Roadmap
 
 | Módulo | Responsabilidade / Responsibility | Estado / Status |
-|---|---|---|---|---|---|
+|---|---|---|
 | `environment` | Validação do ambiente / Environment validation | Implementado / Implemented |
 | `compose` | Integração com Podman Compose / Podman Compose integration | Implementado / Implemented |
 | `services` | Descoberta e verificação de serviços / Service discovery and checks | Implementado / Implemented |
