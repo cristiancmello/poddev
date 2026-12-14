@@ -26,7 +26,7 @@ Commands:
   version                   Show version
   infra up                  Start infrastructure
   infra down                Stop infrastructure
-  infra status              Show service status
+  infra status              Show service status\n  infra validate            Validate infrastructure YAML syntax
   infra <service> logs      Show service logs
   infra <service> logs --live
                             Follow service logs
@@ -117,7 +117,7 @@ command_infra() {
     }
 
     case "$subcommand" in
-        up|down|status)
+        up|down|status|validate)
             (($# == 0)) || {
                 echo "Unknown argument: $1" >&2
                 echo "Infra commands always use: $project_dir" >&2
@@ -126,7 +126,7 @@ command_infra() {
             case "$subcommand" in
                 up) poddev_infra_up "$project_dir" ;;
                 down) poddev_infra_down "$project_dir" ;;
-                status) poddev_infra_status "$project_dir" ;;
+                status) poddev_infra_status "$project_dir" ;;\n                validate) poddev_infra_validate "$project_dir" ;;
             esac
             ;;
         *)
