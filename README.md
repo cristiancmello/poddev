@@ -153,6 +153,12 @@ The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It d
 O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados. A rede é externa ao Compose e gerenciada pelo `poddev`: `poddev infra up` a cria caso ainda não exista, mesmo quando não há serviços ativos no arquivo. Nesse cenário, o comando prepara somente a rede e não inicia containers. Quando há serviços configurados, o comando cria a rede (se necessário) e inicia os serviços.  
 The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes. The network is external to Compose and managed by `poddev`: `poddev infra up` creates it if it does not exist, even when there are no active services in the file. In that case, the command prepares only the network and does not start containers. When services are configured, the command creates the network if needed and starts the services.
 
+#### RabbitMQ em Podman rootless
+
+Antes de iniciar os serviços, `poddev infra up` prepara automaticamente o volume nomeado do RabbitMQ para o usuário de execução da imagem oficial (`100:101`). Isso evita que o arquivo `.erlang.cookie` seja criado com proprietário incompatível e provoque `BOOT FAILED` / `eacces` em instalações Podman rootless. A preparação é restrita ao volume do RabbitMQ: os volumes do PostgreSQL e pgAdmin não são alterados. Não adicione a opção `:U` ao volume `rabbitmq_data`; o PodDev cuida das permissões antes de criar/iniciar o container.
+
+Em volumes existentes, a rotina corrige a propriedade quando detecta diretório ou cookie com UID/GID incorretos. Ela não remove volumes nem apaga dados.
+
 #### pgAdmin
 
 O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. Antes de iniciar a infraestrutura, crie `infra/.env` (esse diretório é ignorado pelo Git) e defina uma senha forte:
