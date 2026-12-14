@@ -8,29 +8,77 @@ poddev_yaml_validate() {
     local yaml_file="$1"
 
     python3 - "$yaml_file" <<'PY'
-import re
 import sys
 import yaml
 
 path = sys.argv[1]
 
+
+def show_location(label, mark, lines, *, detected_at=None):
+    line_number = mark.line + 1
+    column_number = mark.column + 1
+    print(
+        f"  {label}: {path}:{line_number}:{column_number}",
+        file=sys.stderr,
+    )
+
+    if detected_at is not None:
+        print(
+            f"  Detected at: {path}:{detected_at.line + 1}:{detected_at.column + 1}",
+            file=sys.stderr,
+        )
+
+    first = max(0, mark.line - 2)
+    last = min(len(lines), mark.line + 3)
+    width = len(str(last))
+
+    for index in range(first, last):
+        print(
+            f"  {index + 1:>{width}} | {lines[index]}",
+            file=sys.stderr,
+        )
+        if index == mark.line:
+            print(
+                f"  {'':>{width}} | {' ' * mark.column}^",
+                file=sys.stderr,
+            )
+
+
 try:
     with open(path, encoding="utf-8") as stream:
         content = stream.read()
 
+    lines = content.splitlines()
     config = yaml.safe_load(content)
 except yaml.YAMLError as error:
-    mark = getattr(error, "problem_mark", None) or getattr(error, "context_mark", None)
+    problem_mark = getattr(error, "problem_mark", None)
+    context_mark = getattr(error, "context_mark", None)
     problem = getattr(error, "problem", None) or str(error).splitlines()[0]
 
-    if mark is not None:
-        print(
-            f"{path}:{mark.line + 1}:{mark.column + 1}: YAML syntax error: {problem}",
-            file=sys.stderr,
+    # For scanner/parser errors, context_mark often points to the malformed
+    # token, while problem_mark points later to where parsing became impossible.
+    location_mark = context_mark or problem_mark
+
+    print("YAML syntax error:", file=sys.stderr)
+    if location_mark is not None:
+        detected_at = (
+            problem_mark
+            if context_mark is not None
+            and problem_mark is not None
+            and (context_mark.line, context_mark.column)
+                != (problem_mark.line, problem_mark.column)
+            else None
+        )
+        show_location(
+            "Location",
+            location_mark,
+            lines if "lines" in locals() else [],
+            detected_at=detected_at,
         )
     else:
-        print(f"{path}: YAML syntax error: {problem}", file=sys.stderr)
+        print(f"  File: {path}", file=sys.stderr)
 
+    print(f"  Problem: {problem}", file=sys.stderr)
     sys.exit(1)
 except (OSError, UnicodeError) as error:
     print(f"{path}: unable to read YAML file: {error}", file=sys.stderr)
@@ -48,44 +96,5 @@ if not isinstance(services, dict):
     print("[WARNING] Missing or invalid top-level 'services' mapping.")
 elif not services:
     print("[WARNING] No active services found.")
-
-# Detect only direct service keys under a top-level services section.
-# This is heuristic; comments that match this shape may still be ordinary comments.
-services_header = re.compile(r"^(?P<comment># ?)?services\s*:\s*(?:#.*)?$")
-service_key = re.compile(r"^  # ([A-Za-z0-9_.-]+)\s*:\s*(?:#.*)?$")
-commented_service_key = re.compile(r"^#   ([A-Za-z0-9_.-]+)\s*:\s*(?:#.*)?$")
-
-in_services = False
-commented_header = False
-commented_services = []
-
-for line in content.splitlines():
-    header = services_header.match(line)
-    if header:
-        in_services = True
-        commented_header = header.group("comment") is not None
-        continue
-
-    if in_services:
-        if line and not line[0].isspace() and not line.startswith("#"):
-            break
-        if line.startswith("# ") and not commented_header:
-            # A commented top-level key ends the services section.
-            break
-
-        match = (
-            commented_service_key.match(line)
-            if commented_header
-            else service_key.match(line)
-        )
-        if match:
-            name = match.group(1)
-            if name not in commented_services:
-                commented_services.append(name)
-
-if commented_services:
-    print("[INFO]    Possible commented services:")
-    for name in commented_services:
-        print(f"          - {name}")
 PY
 }
