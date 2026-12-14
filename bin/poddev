@@ -10,7 +10,6 @@ source "$PODDEV_ROOT/lib/yaml.sh"
 source "$PODDEV_ROOT/lib/services.sh"
 source "$PODDEV_ROOT/lib/infra.sh"
 source "$PODDEV_ROOT/lib/projects.sh"
-source "$PODDEV_ROOT/lib/shared_infra.sh"
 
 show_help() {
     cat <<'HELP'
@@ -29,7 +28,7 @@ Comandos:
   infra down                Para a infraestrutura
   infra status              Exibe o estado dos serviços
   project create            Cria um projeto a partir de um template
-  shared-infra create       Cria a infraestrutura compartilhada
+  infra create              Cria a estrutura da infraestrutura
 
 Opções:
   --project <diretório>     Diretório contendo o Compose (comandos services)
@@ -38,7 +37,7 @@ Exemplos:
   poddev doctor
   poddev infra up
   poddev infra status
-  poddev services list --project ~/dev/poddev/shared-infra
+  poddev services list --project ~/dev/poddev/infra
   poddev services check --project ~/dev/poddev/shared-infra
   poddev project create meu-projeto --template java
 HELP
@@ -108,6 +107,9 @@ command_infra() {
     }
 
     case "$subcommand" in
+        create)
+            poddev_infra_create
+            ;;
         up)
             poddev_infra_up "$project_dir"
             ;;
@@ -172,20 +174,6 @@ command_project() {
     esac
 }
 
-command_shared_infra() {
-    local subcommand="${1:-}"
-    shift || true
-
-    case "$subcommand" in
-        create)
-            poddev_shared_infra_create
-            ;;
-        *)
-            echo "Subcomando shared-infra desconhecido: $subcommand" >&2
-            return 1
-            ;;
-    esac
-}
 
 case "${1:-help}" in
     doctor)
@@ -202,10 +190,6 @@ case "${1:-help}" in
     project)
         shift
         command_project "$@"
-        ;;
-    shared-infra)
-        shift
-        command_shared_infra "$@"
         ;;
     version)
         echo "poddev 0.1.0"
