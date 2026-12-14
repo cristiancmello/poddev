@@ -3,7 +3,7 @@
   "image": "mcr.microsoft.com/devcontainers/java:25-bookworm",
   "remoteUser": "vscode",
   "runArgs": [
-    "--network=dev-infra"
+    "--network=poddev-infra"
   ],
   "customizations": {
     "vscode": {
