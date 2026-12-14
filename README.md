@@ -55,7 +55,6 @@ poddev/
 │   ├── services.sh
 │   ├── infra.sh
 │   ├── projects.sh
-│   ├── infra.sh
 │   ├── compose_services.py
 │   └── compose_status.py
 ├── templates/
