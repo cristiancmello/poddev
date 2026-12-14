@@ -329,8 +329,8 @@ Create a project, enter its directory, and open it in VS Code:
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-poddev project create meu-projeto --template java
-cd meu-projeto
+poddev project create my-project --template java
+cd my-project
 code .
 ```
 
