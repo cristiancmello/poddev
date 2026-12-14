@@ -15,7 +15,7 @@ _check_result() {
         printf "  [OK]      %s" "$description"
         PODDEV_CHECKS_PASSED=$((PODDEV_CHECKS_PASSED + 1))
     else
-        printf "  [FALHOU]  %s" "$description"
+        printf "  [FAILED]  %s" "$description"
         PODDEV_CHECKS_FAILED=$((PODDEV_CHECKS_FAILED + 1))
     fi
 
