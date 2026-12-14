@@ -272,6 +272,6 @@ poddev_infra_shell() {
     echo "Opening shell in infrastructure service: $service"
     (
         cd "$project_dir"
-        podman compose -f "$compose_file" exec -it "$service" sh
+        podman compose -f "$compose_file" exec "$service" sh
     )
 }
