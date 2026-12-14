@@ -81,8 +81,6 @@ print(json.dumps({
         python3 "$PODDEV_ROOT/lib/compose_status.py"
 }
 
-#!/usr/bin/env bash
-
 poddev_infra_create() {
     local target_dir="$PODDEV_ROOT/infra"
     local template_file="$PODDEV_ROOT/templates/infra/compose.yml"
@@ -101,7 +99,7 @@ poddev_infra_create() {
 
     if ! cp "$template_file" "$target_dir/compose.yml"; then
         rm -rf "$target_dir"
-        echo "Falha ao criar a infraestrutura compartilhada." >&2
+        echo "Falha ao criar a infraestrutura." >&2
         return 1
     fi
 
