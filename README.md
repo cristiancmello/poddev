@@ -1,48 +1,54 @@
 # poddev
 
-Um outro **Podman Development Environments**.
+**Um outro Podman Development Environments.**  
+**Another take on Podman Development Environments.**
 
-> Uso pessoal. Use por sua conta e risco. É para ser algo bem pequeno e simples. Fiz com auxílio do ChatGPT e por isso pode ter erros.
+> Projeto de uso pessoal. Use por sua conta e risco. A proposta é manter algo pequeno e simples. O projeto foi desenvolvido com auxílio de IA e pode conter erros.  
+> Personal-use project. Use at your own risk. The goal is to keep it small and simple. This project was developed with AI assistance and may contain errors.
 
-Pequena framework CLI para criação e gerenciamento de ambientes de desenvolvimento isolados utilizando Podman no WSL2 Ubuntu.
+Pequena CLI para criar e gerenciar ambientes de desenvolvimento isolados usando Podman no WSL2 Ubuntu.  
+A small CLI for creating and managing isolated development environments with Podman on Ubuntu under WSL2.
 
-O objetivo é simplificar o gerenciamento da infraestrutura compartilhada e dos ambientes de desenvolvimento, mantendo os projetos isolados e evitando dependências desnecessárias.
+O objetivo é simplificar o gerenciamento da infraestrutura compartilhada e dos ambientes de desenvolvimento, mantendo os projetos isolados e evitando dependências desnecessárias.  
+Its goal is to simplify shared infrastructure and development environment management while keeping projects isolated and avoiding unnecessary dependencies.
 
-## Sumário
+## Sumário | Table of contents
 
-1. [Premissas](#1-premissas)
-2. [Arquitetura](#2-arquitetura)
-3. [Instalação](#3-instalação)
-4. [Comandos disponíveis](#4-comandos-disponíveis)
-5. [Organização dos projetos](#5-organização-dos-projetos)
-6. [Fluxo de trabalho diário](#6-fluxo-de-trabalho-diário)
-7. [Conectividade entre o WSL2 e os Dev Containers](#7-conectividade-entre-o-wsl2-e-os-dev-containers)
-8. [Encerrar o trabalho](#8-encerrar-o-trabalho)
-9. [Segurança e persistência](#9-segurança-e-persistência)
-10. [Desenvolvimento do poddev](#10-desenvolvimento-do-poddev)
-11. [Roadmap](#11-roadmap)
-12. [Licença](#12-licença)
+1. [Premissas | Assumptions](#1-premissas--assumptions)
+2. [Arquitetura | Architecture](#2-arquitetura--architecture)
+3. [Instalação | Installation](#3-instalação--installation)
+4. [Comandos | Commands](#4-comandos--commands)
+5. [Organização | Layout](#5-organização--layout)
+6. [Fluxo diário | Daily workflow](#6-fluxo-diário--daily-workflow)
+7. [Conectividade | Connectivity](#7-conectividade--connectivity)
+8. [Desenvolvimento | Development](#8-desenvolvimento--development)
+9. [Roadmap](#9-roadmap)
+10. [Licença | License](#10-licença--license)
 
 ---
 
-## 1. Premissas
+## 1. Premissas | Assumptions
 
-O ambiente de execução foi projetado considerando:
+O ambiente foi projetado considerando:  
+The environment was designed with the following setup in mind:
 
-- Windows 11 com WSL2.
-- Ubuntu no WSL2.
-- Podman rootless.
-- Podman Compose (`podman-compose`).
-- VS Code com extensão WSL.
+- Windows 11 com WSL2. / Windows 11 with WSL2.
+- Ubuntu no WSL2. / Ubuntu on WSL2.
+- Podman rootless. / Rootless Podman.
+- Podman Compose (`podman-compose`). / Podman Compose (`podman-compose`).
+- VS Code com extensão WSL. / VS Code with the WSL extension.
 - VS Code Dev Containers.
 
-O Podman é executado dentro do WSL2. Os comandos de gerenciamento da infraestrutura são executados no terminal do Ubuntu.
+O Podman é executado dentro do WSL2. Os comandos de gerenciamento são executados no terminal do Ubuntu.  
+Podman runs inside WSL2. Management commands are run from the Ubuntu terminal.
 
-## 2. Arquitetura
+## 2. Arquitetura | Architecture
 
-O `poddev` utiliza uma CLI Bash modular, com scripts Python auxiliares para interpretar arquivos Compose e formatar informações.
+O `poddev` usa uma CLI Bash modular e scripts Python auxiliares para interpretar arquivos Compose e formatar informações.  
+`poddev` uses a modular Bash CLI and helper Python scripts to parse Compose files and format information.
 
-Estrutura atual:
+Estrutura do repositório:  
+Repository structure:
 
 ```text
 poddev/
@@ -68,345 +74,186 @@ poddev/
 └── README.md
 ```
 
-### Princípios de arquitetura
+### Princípios | Principles
 
-- Bash como interface principal.
-- Python como suporte para processamento de YAML e JSON.
-- Compose como fonte única da verdade para descoberta de serviços e portas.
-- Infraestrutura compartilhada entre projetos.
-- Ambientes de desenvolvimento isolados.
-- Podman rootless, sem necessidade de execução como root.
-- Nenhum socket do Podman disponibilizado dentro dos Dev Containers.
-- Templates reutilizáveis para padronizar a criação dos ambientes.
-- Separação entre a infraestrutura compartilhada e os projetos de desenvolvimento.
+- Bash como interface principal. / Bash as the primary interface.
+- Python para processamento de YAML e JSON. / Python for YAML and JSON processing.
+- Compose como fonte única da verdade para serviços e portas. / Compose as the single source of truth for services and ports.
+- Infraestrutura compartilhada e ambientes de desenvolvimento isolados. / Shared infrastructure and isolated development environments.
+- Podman rootless, sem execução como root. / Rootless Podman, without running as root.
+- Nenhum socket do Podman é disponibilizado dentro dos Dev Containers. / The Podman socket is not exposed inside Dev Containers.
+- Templates reutilizáveis para padronizar ambientes. / Reusable templates to standardize environments.
 
-## 3. Instalação
+## 3. Instalação | Installation
 
-Adicione o diretório `bin` ao `PATH`.
-
-No arquivo `~/.bashrc`, inclua o caminho do diretório `bin` da instalação do `poddev`. Por exemplo, se o repositório estiver em `~/workspace/poddev`:
+Adicione o diretório `bin` da instalação ao `PATH`. Por exemplo, se o repositório estiver em `~/workspace/poddev`, inclua no arquivo `~/.bashrc`:  
+Add the installation's `bin` directory to your `PATH`. For example, if the repository is located at `~/workspace/poddev`, add this to `~/.bashrc`:
 
 ```bash
 export PATH="$HOME/workspace/poddev/bin:$PATH"
 ```
 
-Use o caminho correspondente à localização escolhida para clonar o repositório. Não é necessário utilizar `~/dev`.
+Use o caminho correspondente à localização escolhida para clonar o repositório. Não é necessário utilizar `~/dev`.  
+Use the path matching the location where you cloned the repository. You do not need to use `~/dev`.
 
-Recarregue o shell:
+Recarregue o shell e verifique a instalação:  
+Reload your shell and verify the installation:
 
 ```bash
 source ~/.bashrc
-```
-
-Verifique a instalação:
-
-```bash
 poddev version
 poddev help
 poddev doctor
 ```
 
-## 4. Comandos disponíveis
+## 4. Comandos | Commands
 
-### Geral
+### Geral | General
 
-| Comando | Descrição |
-|---|---|
-| `poddev help` | Exibe a ajuda |
-| `poddev version` | Exibe a versão |
-| `poddev doctor` | Verifica os pré-requisitos |
+| Comando | Descrição / Description |
+|---|---|---|---|
+| `poddev help` | Exibe a ajuda / Shows help |
+| `poddev version` | Exibe a versão / Shows the version |
+| `poddev doctor` | Verifica os pré-requisitos / Checks prerequisites |
 
-### Serviços
+### Infraestrutura | Infrastructure
 
-| Comando | Descrição |
-|---|---|
-| `poddev services list` | Lista os serviços e endpoints publicados |
-| `poddev services check` | Verifica a conectividade TCP dos endpoints |
+Os comandos `infra` sempre operam sobre o diretório `infra/` dentro da instalação do `poddev`.  
+The `infra` commands always operate on the `infra/` directory inside the `poddev` installation.
 
-### Infraestrutura
+| Comando | Command | Descrição | Description |
+|---|---|---|---|
+| `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
+| `poddev infra up` | Inicia os serviços / Starts the services |
+| `poddev infra down` | Para os serviços / Stops the services |
+| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
 
-| Comando | Descrição |
-|---|---|
-| `poddev infra create` | Cria a estrutura inicial da infraestrutura |
-| `poddev infra up` | Inicia a infraestrutura |
-| `poddev infra down` | Para a infraestrutura |
-| `poddev infra status` | Exibe o estado dos serviços |
-
-O comando:
+Para criar a estrutura inicial:  
+To create the initial structure:
 
 ```bash
 poddev infra create
 ```
 
-Cria o diretório fixo:
+O comando cria `infra/compose.yml` a partir de `templates/infra/compose.yml`. Ele não inicia containers. Diretórios existentes não são sobrescritos.  
+The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It does not start containers. Existing directories are not overwritten.
 
-```text
-~/dev/poddev/infra/
-└── compose.yml
+O template atual contém um serviço Nginx de exemplo, destinado a validar a estrutura inicial.  
+The current template contains an example Nginx service to validate the initial structure.
+
+### Serviços | Services
+
+Os comandos `services` consultam o Compose do diretório atual por padrão. Use `--project` para informar outro diretório.  
+The `services` commands inspect the Compose file in the current directory by default. Use `--project` to specify another directory.
+
+| Comando | Command | Descrição | Description |
+|---|---|---|---|
+| `poddev services list` | Lista serviços e endpoints publicados / Lists services and published endpoints |
+| `poddev services check` | Verifica a conectividade TCP / Checks TCP connectivity |
+
+Exemplo:  
+Example:
+
+```bash
+poddev services list --project ~/workspace/poddev/infra
+poddev services check --project ~/workspace/poddev/infra
 ```
 
-O arquivo Compose é gerado a partir do template `templates/infra/compose.yml`.
+### Projetos | Projects
 
-Atualmente, o template contém um serviço de exemplo:
-
-```yaml
-services:
-  web:
-    image: docker.io/library/nginx:alpine
-    ports:
-      - "127.0.0.1:8080:80"
-```
-
-O serviço Nginx é apenas um exemplo para validar a estrutura inicial.
-
-**Importante:** o comando somente cria os arquivos. Ele não executa `podman compose up` nem inicia containers.
-
-#### Validações
-
-A criação da infraestrutura possui as seguintes proteções:
-
-- O diretório de destino é fixo, dentro da instalação do `poddev`.
-- O template precisa existir.
-- Diretórios existentes não são sobrescritos.
-- Se ocorrer uma falha durante a cópia do template, o diretório recém-criado é removido.
-
-### Projetos
-
-| Comando | Descrição |
-|---|---|
-| `poddev project create <nome> --template <template>` | Cria um projeto a partir de um template |
-
-Exemplo:
+Crie um projeto a partir de um template:  
+Create a project from a template:
 
 ```bash
 poddev project create meu-projeto --template java
 ```
 
-O comando cria a estrutura:
+O diretório do projeto é criado dentro do diretório atual. O template Java gera `.devcontainer/devcontainer.json`.  
+The project directory is created inside the current directory. The Java template generates `.devcontainer/devcontainer.json`.
+
+Template disponível atualmente:  
+Currently available template:
+
+| Template | Descrição | Description |
+|---|---|---|
+| `java` | Ambiente Java baseado em Dev Containers / Java environment based on Dev Containers |
+
+## 5. Organização | Layout
+
+Uma organização possível para os arquivos:  
+One possible layout for the files:
 
 ```text
-meu-projeto/
-└── .devcontainer/
-    └── devcontainer.json
+~/workspace/
+├── poddev/
+│   ├── bin/
+│   ├── lib/
+│   ├── templates/
+│   └── infra/
+│       └── compose.yml
+└── projects/
+    ├── meu-projeto/
+    └── outro-projeto/
 ```
 
-O diretório de destino é criado dentro do diretório atual.
+O caminho é ilustrativo; você pode clonar o repositório e manter os projetos onde preferir.  
+The paths are examples; you can clone the repository and keep your projects wherever you prefer.
 
-#### Templates disponíveis
+Cada projeto pode ter seu próprio Dev Container, ferramentas, dependências e configurações.  
+Each project can have its own Dev Container, tools, dependencies, and configuration.
 
-| Template | Descrição |
-|---|---|
-| `java` | Ambiente Java baseado em Dev Containers |
+## 6. Fluxo diário | Daily workflow
 
-O template Java utiliza:
-
-- Imagem `mcr.microsoft.com/devcontainers/java:25-bookworm`.
-- Usuário `vscode`.
-- Extensão Java Extension Pack para VS Code.
-- Configuração otimizada para o Java Language Server.
-- Rede compartilhada `dev-infra`.
-
-#### Validações
-
-A criação de projetos possui algumas proteções:
-
-- Nomes devem começar com letra ou número e conter apenas letras, números, pontos, hífens ou underscores.
-- O template informado deve existir.
-- Diretórios existentes não são sobrescritos.
-- Se ocorrer uma falha durante a cópia do template, o diretório recém-criado é removido.
-
-### Diretório da infraestrutura
-
-Os comandos `poddev infra up|down|status` sempre operam sobre o Compose localizado em:
-
-```text
-~/dev/poddev/infra/
-```
-
-Não é necessário informar `--project` para gerenciar a infraestrutura compartilhada. Se o diretório ainda não existir, crie-o primeiro:
-
-```bash
-poddev infra create
-```
-
-A opção `--project <diretório>` permanece disponível apenas nos comandos `services`, para consultar serviços de um Compose específico.
-
-## 5. Organização dos projetos
-
-A organização recomendada separa a ferramenta, a infraestrutura compartilhada e os projetos de desenvolvimento.
-
-```text
-~/dev/
-└── poddev/
-    ├── bin/
-    ├── lib/
-    ├── templates/
-    └── infra/
-        └── compose.yml
-
-~/dev-infra/
-├── compose.yml
-└── .env
-
-~/projects/
-├── hellojava/
-├── project-api/
-└── project-web/
-```
-
-### poddev
-
-Contém a CLI, seus módulos e os templates utilizados na criação dos ambientes.
-
-Também contém o diretório `infra`, destinado à infraestrutura compartilhada.
-
-### infra
-
-É a nova localização planejada para centralizar a infraestrutura utilizada pelos projetos de desenvolvimento.
-
-Sua criação é feita por:
-
-```bash
-poddev infra create
-```
-
-Atualmente, contém apenas um Compose de exemplo com Nginx. A composição definitiva dos serviços e a migração da infraestrutura existente ainda serão implementadas.
-
-### dev-infra (legado atual)
-
-Contém a infraestrutura compartilhada atualmente em utilização, como:
-
-- PostgreSQL
-- Redis
-- RabbitMQ
-
-Os serviços são definidos no Compose e podem ser utilizados por diferentes projetos.
-
-O diretório `dev-infra` continua sendo utilizado pelos comandos operacionais documentados neste README até que a migração para `infra` seja implementada e validada.
-
-### projects
-
-Contém os projetos de desenvolvimento. Cada projeto pode possuir seu próprio Dev Container, ferramentas, dependências e configurações.
-
-Os projetos podem ser criados utilizando os templates disponíveis:
-
-```bash
-cd ~/projects
-
-poddev project create meu-projeto --template java
-```
-
-Após a criação, o projeto contém a configuração `.devcontainer/devcontainer.json`, utilizada pelo VS Code Dev Containers.
-
-A criação não gera automaticamente arquivos de código-fonte, configurações Git ou outros arquivos específicos da aplicação.
-
-## 6. Fluxo de trabalho diário
-
-O fluxo operacional atual é iniciar a infraestrutura existente no WSL2 e depois abrir o projeto no VS Code.
-
-### 6.1. Iniciar o WSL2
-
-Abra o terminal Ubuntu e acesse o diretório da infraestrutura:
-
-```bash
-cd ~/dev-infra
-```
-
-### 6.2. Verificar os pré-requisitos
+Verifique os pré-requisitos e inicie a infraestrutura:  
+Check prerequisites and start the infrastructure:
 
 ```bash
 poddev doctor
-```
-
-### 6.3. Iniciar a infraestrutura
-
-```bash
 poddev infra up
-```
-
-Esse comando inicia os serviços definidos no Compose.
-
-### 6.4. Verificar o estado dos serviços
-
-```bash
 poddev infra status
 ```
 
-Exemplo de saída:
-
-```text
-poddev — Infra Status
-============================================================================
-SERVICE              STATE          HEALTH           PORTS
-----------------------------------------------------------------------------
-postgres             RUNNING        HEALTHY          5432
-rabbitmq             RUNNING        HEALTHY          15672, 5672
-redis                RUNNING        HEALTHY          6379
-============================================================================
-```
-
-### 6.5. Verificar a conectividade
+Crie um projeto, entre no diretório e abra-o no VS Code:  
+Create a project, enter its directory, and open it in VS Code:
 
 ```bash
-poddev services check --project ~/dev/poddev/infra
-```
-
-Esse comando verifica se os endpoints TCP publicados estão acessíveis pelo WSL2.
-
-Para listar os serviços e suas portas:
-
-```bash
-poddev services list --project ~/dev/poddev/infra
-```
-
-### 6.6. Criar um projeto
-
-Para iniciar um novo projeto a partir de um template:
-
-```bash
+mkdir -p ~/projects
 cd ~/projects
-
 poddev project create meu-projeto --template java
-```
-
-### 6.7. Abrir o projeto no VS Code
-
-Entre no diretório do projeto:
-
-```bash
-cd ~/projects/meu-projeto
-```
-
-Abra o VS Code:
-
-```bash
+cd meu-projeto
 code .
 ```
 
-Utilize a opção **Dev Containers: Reopen in Container**.
+No VS Code, execute **Dev Containers: Reopen in Container**.  
+In VS Code, run **Dev Containers: Reopen in Container**.
 
-O VS Code iniciará o ambiente de desenvolvimento isolado conforme a configuração `.devcontainer/devcontainer.json` do projeto.
+Ao terminar, pare a infraestrutura:  
+When finished, stop the infrastructure:
 
-## 7. Conectividade entre o WSL2 e os Dev Containers
+```bash
+poddev infra down
+```
 
-A infraestrutura atual utiliza uma rede Podman compartilhada chamada `dev-infra`.
+O comando utiliza `podman compose stop`, preservando containers, volumes, dados e redes.  
+The command uses `podman compose stop`, preserving containers, volumes, data, and networks.
 
-Os projetos conectados a essa rede conseguem acessar os serviços pelo DNS interno do Podman.
+## 7. Conectividade | Connectivity
 
-Existem duas formas de conexão, dependendo de onde a aplicação está sendo executada.
+O template Java conecta o Dev Container à rede Podman compartilhada `dev-infra`.  
+The Java template connects the Dev Container to the shared Podman network `dev-infra`.
 
-### Aplicação executada dentro do Dev Container
+Dentro de um Dev Container conectado a essa rede, use os nomes DNS dos serviços e suas portas internas.  
+Inside a Dev Container connected to this network, use service DNS names and their internal ports.
 
-Utilize os nomes DNS dos serviços e suas portas internas:
-
-| Serviço | Host | Porta |
-|---|---|---:|
+| Serviço / Service | Host | Porta / Port |
+|---|---|---|---:|---:|
 | PostgreSQL | `postgres` | 5432 |
 | Redis | `redis` | 6379 |
 | RabbitMQ | `rabbitmq` | 5672 |
 | RabbitMQ Management | `rabbitmq` | 15672 |
 
-Exemplo de configuração:
+Exemplo de configuração:  
+Configuration example:
 
 ```properties
 DB_HOST=postgres
@@ -419,169 +266,73 @@ RABBITMQ_HOST=rabbitmq
 RABBITMQ_PORT=5672
 ```
 
-O Dev Container deve estar conectado à rede `dev-infra`.
+O Dev Container não precisa de acesso ao socket do Podman.  
+The Dev Container does not need access to the Podman socket.
 
-Exemplo de configuração:
+## 8. Desenvolvimento | Development
 
-```json
-{
-  "runArgs": ["--network=dev-infra"]
-}
-```
+O projeto prioriza simplicidade, baixo consumo de recursos e ausência de dependências desnecessárias.  
+The project prioritizes simplicity, low resource usage, and no unnecessary dependencies.
 
-O template Java do `poddev` já inclui essa configuração.
+### Convenções | Conventions
 
-O Dev Container não precisa ter acesso ao socket do Podman.
+- Cada módulo possui responsabilidades específicas. / Each module has specific responsibilities.
+- A CLI principal centraliza o despacho dos comandos. / The main CLI dispatches commands.
+- Funções usam o prefixo `poddev_`. / Functions use the `poddev_` prefix.
+- Scripts Python auxiliares têm responsabilidades bem definidas. / Helper Python scripts have clearly defined responsibilities.
+- Templates ficam organizados por tecnologia ou finalidade em `templates/`. / Templates are organized by technology or purpose under `templates/`.
 
-### Aplicação executada diretamente no WSL2
+### Validação | Validation
 
-Quando a aplicação é executada no Ubuntu, utilize o endereço de loopback e as portas publicadas:
-
-| Serviço | Host | Porta |
-|---|---|---:|
-| PostgreSQL | `127.0.0.1` | 5432 |
-| Redis | `127.0.0.1` | 6379 |
-| RabbitMQ | `127.0.0.1` | 5672 |
-| RabbitMQ Management | `127.0.0.1` | 15672 |
-
-## 8. Encerrar o trabalho
-
-Ao finalizar o desenvolvimento, a infraestrutura atual pode ser parada:
+Verifique a sintaxe Bash:  
+Check Bash syntax:
 
 ```bash
-poddev infra down
+bash -n bin/poddev
+bash -n lib/*.sh
 ```
 
-O comando utiliza `podman compose stop`, preservando:
-
-- Containers.
-- Volumes persistentes.
-- Dados dos bancos.
-- Rede compartilhada.
-
-Para verificar:
+Verifique os scripts Python e o JSON do template:  
+Check Python scripts and the template JSON:
 
 ```bash
-poddev infra status --project ~/dev-infra
+python3 -m py_compile lib/*.py
+python3 -m json.tool templates/java/devcontainer.json
 ```
 
-Containers existentes e parados aparecem com estado `EXITED`.
-
-Na próxima sessão, basta executar novamente:
+Valide o Compose da infraestrutura:  
+Validate the infrastructure Compose file:
 
 ```bash
-poddev infra up --project ~/dev-infra
+podman compose -f infra/compose.yml config
 ```
 
-Os dados persistentes serão reutilizados.
-
-**Importante:** `infra down` não remove containers, volumes ou redes. Essa decisão evita a remoção acidental da rede compartilhada utilizada pelos Dev Containers.
-
-## 9. Segurança e persistência
-
-- A infraestrutura utiliza Podman rootless.
-- Credenciais devem permanecer no arquivo `.env`.
-- O `.env` não deve ser versionado.
-- Recomenda-se utilizar permissões restritas:
-
-```bash
-chmod 600 ~/dev-infra/.env
-```
-
-- Volumes nomeados são utilizados para persistência dos dados.
-- Não disponibilizar o socket do Podman dentro dos Dev Containers.
-- Evitar comandos de remoção indiscriminada de containers, volumes e redes.
-
-## 10. Desenvolvimento do poddev
-
-O projeto utiliza Bash modular, priorizando simplicidade, baixo consumo de recursos e ausência de dependências desnecessárias.
-
-### Convenções
-
-- Cada módulo possui responsabilidades específicas.
-- A CLI principal centraliza o despacho dos comandos.
-- Funções devem utilizar o prefixo `poddev_`.
-- Arquivos auxiliares Python devem possuir responsabilidade bem definida.
-- A configuração Compose deve ser a fonte única da verdade.
-- Novos módulos devem preservar a compatibilidade com a arquitetura existente.
-- Templates devem permanecer organizados por tecnologia ou finalidade em `templates/`.
-
-### Validação de alterações
-
-Para verificar a sintaxe dos scripts Bash:
-
-```bash
-bash -n ~/dev/poddev/bin/poddev
-bash -n ~/dev/poddev/lib/*.sh
-```
-
-Para verificar os scripts Python:
-
-```bash
-python3 -m py_compile ~/dev/poddev/lib/*.py
-```
-
-Para validar um template JSON:
-
-```bash
-python3 -m json.tool ~/dev/poddev/templates/java/devcontainer.json
-```
-
-Para validar o Compose da infraestrutura compartilhada:
-
-```bash
-podman compose -f ~/dev/poddev/infra/compose.yml config
-```
-
-Depois das alterações, execute os comandos relevantes:
+Execute também os comandos relevantes após as alterações:  
+Also run the relevant commands after making changes:
 
 ```bash
 poddev doctor
-poddev services list --project ~/dev/poddev/infra
-poddev services check --project ~/dev-infra
-poddev infra status --project ~/dev-infra
+poddev infra status
+poddev services list --project infra
+poddev services check --project infra
 ```
 
-Para validar a criação de projetos:
+## 9. Roadmap
 
-```bash
-cd ~/projects
+| Módulo | Responsabilidade / Responsibility | Estado / Status |
+|---|---|---|---|---|---|
+| `environment` | Validação do ambiente / Environment validation | Implementado / Implemented |
+| `compose` | Integração com Podman Compose / Podman Compose integration | Implementado / Implemented |
+| `services` | Descoberta e verificação de serviços / Service discovery and checks | Implementado / Implemented |
+| `infra` | Gerenciamento da infraestrutura / Infrastructure management | Implementado / Implemented |
+| `projects` | Criação de projetos por templates / Template-based project creation | Parcial / Partial |
+| `network` | Gerenciamento de redes / Network management | Futuro / Planned |
+| `maintenance` | Inspeção e manutenção de recursos / Resource inspection and maintenance | Futuro / Planned |
 
-poddev project create teste-java --template java
-```
+Próximas etapas incluem ampliar os templates, evoluir o gerenciamento de redes e definir a composição final da infraestrutura compartilhada.  
+Next steps include expanding templates, improving network management, and defining the final shared infrastructure stack.
 
-Para validar a criação da infraestrutura compartilhada:
+## 10. Licença | License
 
-```bash
-poddev infra create
-```
-
-## 11. Roadmap
-
-| Módulo | Responsabilidade | Estado |
-|---|---|---|
-| `environment` | Validação do ambiente de execução | Implementado |
-| `compose` | Integração com Podman Compose | Implementado |
-| `services` | Descoberta e verificação de serviços | Implementado |
-| `infra` | Gerenciamento da infraestrutura atual | Implementado |
-| `projects` | Criação de projetos a partir de templates | Parcialmente implementado |
-| `infra` | Criação da estrutura da infraestrutura compartilhada | Parcialmente implementado |
-| `network` | Gerenciamento de redes | Futuro |
-| `maintenance` | Inspeção e manutenção de recursos | Futuro |
-
-O módulo `projects` possui atualmente a funcionalidade `project create`, com suporte ao template Java.
-
-O módulo `infra` possui atualmente a funcionalidade `infra create`, que gera um Compose inicial com um serviço Nginx de exemplo.
-
-Próximas etapas previstas para `infra`:
-
-- Definir os serviços que farão parte da infraestrutura compartilhada.
-- Integrar o gerenciamento da nova localização aos comandos de infraestrutura.
-- Planejar e executar a migração da infraestrutura atual.
-- Atualizar os templates dos Dev Containers para utilizar a nova rede.
-
-O desenvolvimento dos módulos futuros deverá respeitar a arquitetura atual e evitar duplicação de responsabilidades.
-
-## 12. Licença
-
-Nenhuma.
+O repositório ainda não declara uma licença de software.  
+This repository does not currently declare a software license.
