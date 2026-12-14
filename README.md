@@ -157,10 +157,6 @@ The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It d
 O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados. A rede é externa ao Compose e gerenciada pelo `poddev`: `poddev infra up` a cria caso ainda não exista, mesmo quando não há serviços ativos no arquivo. Nesse cenário, o comando prepara somente a rede e não inicia containers. Quando há serviços configurados, o comando cria a rede (se necessário) e inicia os serviços.  
 The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes. The network is external to Compose and managed by `poddev`: `poddev infra up` creates it if it does not exist, even when there are no active services in the file. In that case, the command prepares only the network and does not start containers. When services are configured, the command creates the network if needed and starts the services.
 
-#### Preparação declarativa de volumes
-
-A preparação de permissões é opcional e declarada por volume no Compose, sem acoplamento a nomes ou imagens de serviços:
-
 #### Preparação declarativa de volumes | Declarative volume preparation
 
 A preparação de permissões é opcional e declarada por volume no Compose, sem acoplamento a nomes ou imagens de serviços.  
@@ -181,10 +177,6 @@ PodDev applies these properties only to volumes that declare the labels. UID/GID
 
 #### pgAdmin
 
-O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. O pgAdmin funciona sem exigir um arquivo `infra/.env`. Por padrão, use:
-
-#### pgAdmin
-
 O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. O pgAdmin funciona sem exigir um arquivo `infra/.env`. Por padrão, use:  
 The template also includes pgAdmin for managing PostgreSQL through a web browser. pgAdmin works without requiring an `infra/.env` file. By default, use:
 
@@ -195,8 +187,6 @@ Inicie os serviços com `poddev infra up` e acesse [http://localhost:5050](http:
 
 Start the services with `poddev infra up` and open [http://localhost:5050](http://localhost:5050). The interface is published only on `127.0.0.1`. To customize the credentials, you can optionally set `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` in the environment before starting PodDev, or in a local (untracked) `infra/.env` file. If you use a file, protect it with `chmod 600 infra/.env`.
 
-Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servidor PostgreSQL com:
-
 Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servidor PostgreSQL com:  
 Sign in with the configured email and password. On the first visit, register a PostgreSQL server with:
 
@@ -205,9 +195,9 @@ Sign in with the configured email and password. On the first visit, register a P
 | Name | `poddev-postgres` |
 | Host name/address | `postgres` |
 | Port | `5432` |
-| Maintenance database | valor de `POSTGRES_DB` (padrão: `postgres`) |
-| Username | valor de `POSTGRES_USER` (padrão: `postgres`) |
-| Password | valor de `POSTGRES_PASSWORD` (padrão: `postgres`) |
+| Maintenance database | value of `POSTGRES_DB` (default: `postgres`) |
+| Username | value of `POSTGRES_USER` (default: `postgres`) |
+| Password | value of `POSTGRES_PASSWORD` (default: `postgres`) |
 
 O host é `postgres` porque o pgAdmin e o banco se comunicam pela rede interna `poddev-infra`; não use `localhost` nesse cadastro. A interface do pgAdmin é publicada somente em `127.0.0.1:5050`, ficando acessível localmente. O estado e as configurações do pgAdmin são persistidos no volume nomeado `pgadmin_data`.
 
