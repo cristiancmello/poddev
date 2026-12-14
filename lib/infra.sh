@@ -38,6 +38,37 @@ poddev_infra_down() {
     )
 }
 
+poddev_infra_logs() {
+    local project_dir="$1"
+    local service="$2"
+    local live="$3"
+    local compose_file
+    local services
+
+    compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    services="$(
+        cd "$project_dir"
+        podman compose -f "$compose_file" config --services
+    )" || return 1
+
+    if ! grep -Fxq -- "$service" <<< "$services"; then
+        echo "Unknown service: $service" >&2
+        echo "Available services:" >&2
+        printf '%s\n' "$services" >&2
+        return 1
+    fi
+
+    (
+        cd "$project_dir"
+        if [[ "$live" == true ]]; then
+            podman compose -f "$compose_file" logs --tail 100 --follow "$service"
+        else
+            podman compose -f "$compose_file" logs --tail 100 "$service"
+        fi
+    )
+}
+
 poddev_infra_status() {
     local project_dir="$1"
     local compose_file
