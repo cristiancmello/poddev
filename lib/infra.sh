@@ -103,7 +103,7 @@ poddev_infra_create() {
         return 1
     fi
 
-    echo "Infraestrutura compartilhada criada com sucesso!"
+    echo "Infraestrutura criada com sucesso!"
     echo "Diretório: $target_dir"
     echo "Compose: $target_dir/compose.yml"
 }
