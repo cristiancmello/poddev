@@ -1,8 +1,44 @@
-
 #!/usr/bin/env python3
 
 import json
 import sys
+
+
+def parse_port_mapping(port):
+    if isinstance(port, dict):
+        target = port.get("target")
+        published = port.get("published")
+        host_ip = port.get("host_ip") or "0.0.0.0"
+        protocol = port.get("protocol", "tcp")
+    else:
+        value = str(port)
+        if "/" in value:
+            value, protocol = value.rsplit("/", 1)
+        else:
+            protocol = "tcp"
+
+        parts = value.split(":")
+        if len(parts) >= 3:
+            host_ip = ":".join(parts[:-2]) or "0.0.0.0"
+            published, target = parts[-2:]
+        elif len(parts) == 2:
+            host_ip = "0.0.0.0"
+            published, target = parts
+        else:
+            host_ip = "0.0.0.0"
+            published = target = parts[0]
+
+    return target, published, host_ip, protocol
+
+
+def host_address(host_ip):
+    if host_ip in (None, "", "0.0.0.0", "::"):
+        return "localhost"
+
+    if ":" in str(host_ip) and not str(host_ip).startswith("["):
+        return f"[{host_ip}]"
+
+    return str(host_ip)
 
 
 def main():
@@ -76,23 +112,14 @@ def main():
     }
 
     connections = []
+    host_access = []
 
     for service in sorted(services):
         definition = services[service] or {}
         ports = (definition.get("ports") or []) + (definition.get("expose") or [])
 
         for port in ports:
-            if isinstance(port, dict):
-                target = port.get("target")
-                protocol = port.get("protocol", "tcp")
-            else:
-                value, separator, protocol = str(port).partition("/")
-                if not separator:
-                    protocol = "tcp"
-
-                # In short syntax, the final segment is the container port:
-                # "8080:80" and "127.0.0.1:8080:80" both resolve to "80".
-                target = value.rsplit(":", 2)[-1]
+            target, published, host_ip, protocol = parse_port_mapping(port)
 
             if not target:
                 continue
@@ -112,6 +139,17 @@ def main():
 
             connections.append((name, endpoint))
 
+            # Only published ports are reachable from the host.
+            # 'expose' entries and ports without a published host port
+            # belong to the internal container network only.
+            if published:
+                address = host_address(host_ip)
+                host_endpoint = f"{address}:{published}"
+                if protocol != "tcp":
+                    host_endpoint += f"/{protocol}"
+
+                host_access.append((name, host_endpoint))
+
     if connections:
         print()
         print("CONNECTIONS (poddev-infra network)")
@@ -119,11 +157,12 @@ def main():
         for name, endpoint in connections:
             print(f"{name:<22} {endpoint}")
 
-    if "rabbitmq" in services:
+    if host_access:
         print()
         print("HOST ACCESS")
         print("-" * 76)
-        print(f"{'RabbitMQ Management':<22} http://localhost:15672")
+        for name, endpoint in host_access:
+            print(f"{name:<22} {endpoint}")
 
     print("=" * 76)
     print()
