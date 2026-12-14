@@ -29,6 +29,7 @@ Commands:
   infra down                Stop infrastructure
   infra status              Show service status
   infra validate            Validate infrastructure YAML syntax
+  infra <service> sh        Open an interactive shell in a service
   infra <service> logs      Show service logs
   infra <service> logs --live
                             Follow service logs
@@ -44,6 +45,7 @@ Examples:
   poddev infra ls
   poddev infra up
   poddev infra status
+  poddev infra postgres sh
   poddev infra postgres logs
   poddev infra php logs
   poddev infra nginx logs --live
@@ -140,10 +142,21 @@ command_infra() {
             shift || true
             local live=false
 
-            [[ "$action" == "logs" ]] || {
-                echo "Unknown infra command: $service ${action:-}" >&2
-                return 1
-            }
+            case "$action" in
+                sh)
+                    (($# == 0)) || {
+                        echo "The sh command does not accept additional arguments." >&2
+                        return 1
+                    }
+                    poddev_infra_shell "$project_dir" "$service"
+                    return
+                    ;;
+                logs) ;;
+                *)
+                    echo "Unknown infra command: $service ${action:-}" >&2
+                    return 1
+                    ;;
+            esac
 
             while (($# > 0)); do
                 case "$1" in

@@ -131,10 +131,14 @@ Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a si
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
 | `poddev infra up` | Garante a rede compartilhada e inicia os serviços configurados / Ensures the shared network and starts configured services |
 | `poddev infra down` | Para os serviços / Stops the services |
-| `poddev infra ls` | Lista os serviços definidos no Compose / Lists services defined in Compose |\n| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
+| `poddev infra ls` | Lista os serviços definidos no Compose / Lists services defined in Compose |
+| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
 | `poddev infra validate` | Valida a sintaxe YAML e inspeciona os serviços ativos / Validates YAML syntax and inspects active services |
+| `poddev infra <service> sh` | Abre um shell interativo no serviço / Opens an interactive shell in the service |
 | `poddev infra <service> logs` | Exibe os últimos 100 logs do serviço / Shows the last 100 service log lines |
 | `poddev infra <service> logs --live` | Acompanha os logs em tempo real / Follows service logs in real time |
+
+Para abrir um shell no serviço PostgreSQL, por exemplo, use `poddev infra postgres sh`. O container precisa estar em execução.
 
 Para criar a estrutura inicial:  
 To create the initial structure:

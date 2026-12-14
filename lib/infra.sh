@@ -242,3 +242,36 @@ poddev_infra_create() {
     echo "Directory: $target_dir"
     echo "Compose file: $target_dir/compose.yml"
 }
+
+
+poddev_infra_shell() {
+    local project_dir="$1"
+    local service="$2"
+    local compose_file
+    local services
+
+    poddev_infra_preflight "$project_dir" || return 1
+    compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    services="$(
+        cd "$project_dir"
+        podman compose -f "$compose_file" config --services
+    )" || return 1
+
+    if ! grep -Fxq -- "$service" <<< "$services"; then
+        echo "Unknown service: $service" >&2
+        echo "Available services:" >&2
+        if [[ -n "$services" ]]; then
+            printf '%s\n' "$services" >&2
+        else
+            echo "  (none)" >&2
+        fi
+        return 1
+    fi
+
+    echo "Opening shell in infrastructure service: $service"
+    (
+        cd "$project_dir"
+        podman compose -f "$compose_file" exec -it "$service" sh
+    )
+}
