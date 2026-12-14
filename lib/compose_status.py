@@ -78,10 +78,6 @@ def host_access_url(service, target, address, published, protocol, labels=None):
             or any(not (char.isalnum() or char in "+.-") for char in scheme)
         ):
             return None
-    elif published in {"443", "8443"}:
-        scheme = "https"
-    elif published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
-        scheme = "http"
     else:
         # Preserve well-known database connection schemes when their ports
         # are published under a nonstandard host port.
@@ -96,6 +92,10 @@ def host_access_url(service, target, address, published, protocol, labels=None):
             scheme = "mongodb"
         elif service == "rabbitmq" and target == "5672":
             scheme = "amqp"
+        elif published in {"443", "8443"}:
+            scheme = "https"
+        elif published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
+            scheme = "http"
         else:
             return None
 
