@@ -92,9 +92,9 @@ def host_access_url(service, target, address, published, protocol, labels=None):
             scheme = "mongodb"
         elif service == "rabbitmq" and target == "5672":
             scheme = "amqp"
-        elif published in {"443", "8443"}:
+        elif target in {"443", "8443"} or published in {"443", "8443"}:
             scheme = "https"
-        elif published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
+        elif target in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"} or published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
             scheme = "http"
         else:
             return None
