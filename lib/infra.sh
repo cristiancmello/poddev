@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
 
+poddev_infra_preflight() {
+    local project_dir="$1"
+    local compose_file
+
+    compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
+
+    echo "Validating Compose file..."
+    poddev_yaml_validate "$compose_file" || {
+        echo "Infrastructure command aborted: invalid Compose file." >&2
+        return 1
+    }
+}
+
 poddev_infra_ls() {
     local project_dir="$1"
     local compose_file
     local services
 
+    poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
     services="$(
@@ -37,6 +51,7 @@ poddev_infra_up() {
     local project_dir="$1"
     local compose_file
 
+    poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
     echo "Starting infrastructure..."
@@ -51,6 +66,7 @@ poddev_infra_down() {
     local compose_file
     local containers
 
+    poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
     containers="$(
@@ -78,6 +94,7 @@ poddev_infra_logs() {
     local compose_file
     local services
 
+    poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
     services="$(
@@ -109,6 +126,7 @@ poddev_infra_status() {
     local containers
     local payload
 
+    poddev_infra_preflight "$project_dir" || return 1
     compose_file="$(poddev_compose_find_file "$project_dir")" || return 1
 
     services="$(
