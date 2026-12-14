@@ -219,21 +219,21 @@ A criação de projetos possui algumas proteções:
 - Diretórios existentes não são sobrescritos.
 - Se ocorrer uma falha durante a cópia do template, o diretório recém-criado é removido.
 
-### Opção `--project`
+### Diretório da infraestrutura
 
-Os comandos de serviços e infraestrutura aceitam a opção:
+Os comandos `poddev infra up|down|status` sempre operam sobre o Compose localizado em:
 
-```bash
---project <diretório>
+```text
+~/dev/poddev/shared-infra/
 ```
 
-Ela indica o diretório que contém o arquivo Compose.
-
-Exemplo:
+Não é necessário informar `--project` para gerenciar a infraestrutura compartilhada. Se o diretório ainda não existir, crie-o primeiro:
 
 ```bash
-poddev infra status --project ~/dev-infra
+poddev shared-infra create
 ```
+
+A opção `--project <diretório>` permanece disponível apenas nos comandos `services`, para consultar serviços de um Compose específico.
 
 ## 5. Organização dos projetos
 
@@ -325,7 +325,7 @@ poddev doctor
 ### 6.3. Iniciar a infraestrutura
 
 ```bash
-poddev infra up --project ~/dev-infra
+poddev infra up
 ```
 
 Esse comando inicia os serviços definidos no Compose.
@@ -333,7 +333,7 @@ Esse comando inicia os serviços definidos no Compose.
 ### 6.4. Verificar o estado dos serviços
 
 ```bash
-poddev infra status --project ~/dev-infra
+poddev infra status
 ```
 
 Exemplo de saída:
@@ -352,7 +352,7 @@ redis                RUNNING        HEALTHY          6379
 ### 6.5. Verificar a conectividade
 
 ```bash
-poddev services check --project ~/dev-infra
+poddev services check --project ~/dev/poddev/shared-infra
 ```
 
 Esse comando verifica se os endpoints TCP publicados estão acessíveis pelo WSL2.
@@ -360,7 +360,7 @@ Esse comando verifica se os endpoints TCP publicados estão acessíveis pelo WSL
 Para listar os serviços e suas portas:
 
 ```bash
-poddev services list --project ~/dev-infra
+poddev services list --project ~/dev/poddev/shared-infra
 ```
 
 ### 6.6. Criar um projeto
@@ -453,7 +453,7 @@ Quando a aplicação é executada no Ubuntu, utilize o endereço de loopback e a
 Ao finalizar o desenvolvimento, a infraestrutura atual pode ser parada:
 
 ```bash
-poddev infra down --project ~/dev-infra
+poddev infra down
 ```
 
 O comando utiliza `podman compose stop`, preservando:
@@ -541,7 +541,7 @@ Depois das alterações, execute os comandos relevantes:
 
 ```bash
 poddev doctor
-poddev services list --project ~/dev-infra
+poddev services list --project ~/dev/poddev/shared-infra
 poddev services check --project ~/dev-infra
 poddev infra status --project ~/dev-infra
 ```
