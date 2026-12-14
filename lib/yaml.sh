@@ -91,16 +91,14 @@ if not isinstance(config, dict):
     sys.exit(1)
 
 services = config.get("services")
+# YAML parses an empty "services:" section as None. Treat it as an empty
+# mapping so network-only Compose projects remain valid for poddev.
+if services is None:
+    services = {}
+
 if not isinstance(services, dict):
     print(
         "[ERROR]   Invalid Compose structure: top-level 'services' must be a mapping.",
-        file=sys.stderr,
-    )
-    sys.exit(1)
-
-if not services:
-    print(
-        "[ERROR]   Invalid Compose structure: 'services' must define at least one service.",
         file=sys.stderr,
     )
     sys.exit(1)
@@ -120,6 +118,8 @@ if invalid_services:
     sys.exit(1)
 
 print(f"[OK]      Compose structure is valid ({len(services)} service(s)).")
+if not services:
+    print("[INFO]    No active services; infrastructure resources can still be prepared.")
 
 # Detect only direct service keys under a top-level services section.
 # This is heuristic; comments that match this shape may still be ordinary comments.
