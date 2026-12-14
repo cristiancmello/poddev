@@ -87,15 +87,39 @@ except (OSError, UnicodeError) as error:
 print("[OK]      YAML syntax is valid.")
 
 if not isinstance(config, dict):
-    print("[WARNING] Compose document must be a YAML mapping.")
-    sys.exit(0)
+    print("[ERROR]   Compose document must be a YAML mapping.", file=sys.stderr)
+    sys.exit(1)
 
 services = config.get("services")
-
 if not isinstance(services, dict):
-    print("[WARNING] Missing or invalid top-level 'services' mapping.")
-elif not services:
-    print("[WARNING] No active services found.")
+    print(
+        "[ERROR]   Invalid Compose structure: top-level 'services' must be a mapping.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+if not services:
+    print(
+        "[ERROR]   Invalid Compose structure: 'services' must define at least one service.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+invalid_services = [
+    name for name, definition in services.items()
+    if not isinstance(name, str) or not name.strip()
+    or not isinstance(definition, dict)
+]
+if invalid_services:
+    print(
+        "[ERROR]   Invalid service definition(s): "
+        + ", ".join(repr(name) for name in invalid_services)
+        + ". Each service must be a mapping.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+print(f"[OK]      Compose structure is valid ({len(services)} service(s)).")
 
 # Detect only direct service keys under a top-level services section.
 # This is heuristic; comments that match this shape may still be ordinary comments.
