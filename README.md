@@ -184,9 +184,9 @@ Entre com o e-mail e a senha configurados. No primeiro acesso, registre um servi
 | Name | `poddev-postgres` |
 | Host name/address | `postgres` |
 | Port | `5432` |
-| Maintenance database | valor de `POSTGRES_DB` (padrão: `poddev`) |
-| Username | valor de `POSTGRES_USER` (padrão: `poddev`) |
-| Password | valor de `POSTGRES_PASSWORD` (padrão: `poddev`) |
+| Maintenance database | valor de `POSTGRES_DB` (padrão: `postgres`) |
+| Username | valor de `POSTGRES_USER` (padrão: `postgres`) |
+| Password | valor de `POSTGRES_PASSWORD` (padrão: `postgres`) |
 
 O host é `postgres` porque o pgAdmin e o banco se comunicam pela rede interna `poddev-infra`; não use `localhost` nesse cadastro. A interface do pgAdmin é publicada somente em `127.0.0.1:5050`, ficando acessível localmente. O estado e as configurações do pgAdmin são persistidos no volume nomeado `pgadmin_data`.
 
