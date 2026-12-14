@@ -159,8 +159,15 @@ PY
 
     # RabbitMQ needs a writable data directory owned by its runtime UID/GID.
     # Prepare only its named volume; leave PostgreSQL and pgAdmin untouched.
-    if grep -Eq '^[[:space:]]*rabbitmq:[[:space:]]*
-}
+    if python3 -c 'import sys, yaml; config = yaml.safe_load(open(sys.argv[1], encoding="utf-8")) or {}; sys.exit(0 if "rabbitmq" in (config.get("services") or {}) else 1)' "$compose_file"; then
+        poddev_infra_prepare_rabbitmq_volume "$project_dir" "$compose_file" || return 1
+    fi
+
+    echo "Starting infrastructure services..."
+    (
+        cd "$project_dir"
+        podman compose -f "$compose_file" up -d
+    )
 
 poddev_infra_down() {
     local project_dir="$1"
