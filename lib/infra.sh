@@ -47,6 +47,90 @@ poddev_infra_validate() {
     poddev_yaml_validate "$compose_file"
 }
 
+# Apply opt-in ownership and mode metadata to named Compose volumes.
+# The mechanism is volume-oriented and does not know individual service names.
+poddev_infra_prepare_volumes() {
+    local project_dir="$1"
+    local compose_file="$2"
+    local rendered volume_specs volume_name uid gid mode mountpoint changed
+    local changed_any=false
+
+    rendered="$(
+        cd "$project_dir"
+        podman compose -f "$compose_file" config
+    )" || return 1
+
+    volume_specs="$(printf '%s\n' "$rendered" | python3 -c '
+import os
+import sys
+import yaml
+
+config = yaml.safe_load(sys.stdin) or {}
+project = config.get("name") or os.path.basename(os.path.realpath(sys.argv[1]))
+for key, volume in (config.get("volumes") or {}).items():
+    volume = volume or {}
+    labels = volume.get("labels") or {}
+    uid = labels.get("poddev.volume.uid")
+    gid = labels.get("poddev.volume.gid")
+    mode = labels.get("poddev.volume.mode", "")
+    if uid is None and gid is None and not mode:
+        continue
+    if uid is None or gid is None or not str(uid).isdigit() or not str(gid).isdigit():
+        raise SystemExit(f"Volume {key}: poddev.volume.uid and poddev.volume.gid must both be numeric.")
+    if mode and (len(str(mode)) not in (3, 4) or any(c not in "01234567" for c in str(mode))):
+        raise SystemExit(f"Volume {key}: poddev.volume.mode must be an octal mode, e.g. 0700.")
+    name = volume.get("name") or (key if volume.get("external") else f"{project}_{key}")
+    print("|".join((str(name), str(uid), str(gid), str(mode))))
+') "$project_dir" || return 1
+
+    [[ -n "$volume_specs" ]] || return 0
+
+    while IFS='|' read -r volume_name uid gid mode; do
+        [[ -n "$volume_name" ]] || continue
+        if ! podman volume exists "$volume_name"; then
+            echo "Creating managed volume: $volume_name"
+            podman volume create "$volume_name" >/dev/null || return 1
+        fi
+
+        mountpoint="$(podman volume inspect "$volume_name" --format '{{.Mountpoint}}')" || return 1
+        [[ -n "$mountpoint" && -d "$mountpoint" ]] || {
+            echo "Could not resolve volume mountpoint: $volume_name" >&2
+            return 1
+        }
+
+        changed="$(podman unshare bash -c '
+            set -Eeuo pipefail
+            volume="$1"; uid="$2"; gid="$3"; mode="$4"
+            changed=false
+            if find "$volume" -xdev \( ! -uid "$uid" -o ! -gid "$gid" \) -print -quit | grep -q .; then
+                chown -R "$uid:$gid" "$volume"
+                changed=true
+            fi
+            if [[ -n "$mode" ]]; then
+                expected_mode="$(printf "%o" "$((8#$mode))")"
+                if [[ "$(stat -c "%a" "$volume")" != "$expected_mode" ]]; then
+                    chmod "$mode" "$volume"
+                    changed=true
+                fi
+            fi
+            [[ "$changed" == true ]] && printf "changed"
+        ' bash "$mountpoint" "$uid" "$gid" "$mode")" || return 1
+
+        if [[ "$changed" == "changed" ]]; then
+            echo "Prepared volume $volume_name (UID:GID $uid:$gid${mode:+, mode $mode})."
+            changed_any=true
+        fi
+    done <<< "$volume_specs"
+
+    if [[ "$changed_any" == true ]]; then
+        echo "Restarting infrastructure services after volume permission changes..."
+        (
+            cd "$project_dir"
+            podman compose -f "$compose_file" restart
+        ) || return 1
+    fi
+}
+
 poddev_infra_up() {
     local project_dir="$1"
     local compose_file
@@ -87,7 +171,9 @@ PY
     (
         cd "$project_dir"
         podman compose -f "$compose_file" up -d
-    )
+    ) || return 1
+
+    poddev_infra_prepare_volumes "$project_dir" "$compose_file"
 }
 
 poddev_infra_down() {
