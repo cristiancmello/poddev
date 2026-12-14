@@ -27,16 +27,22 @@ Commands:
   infra up                  Start infrastructure
   infra down                Stop infrastructure
   infra status              Show service status
+  infra <service> logs      Show service logs
+  infra <service> logs --live
+                            Follow service logs
   project create            Create a project from a template
   infra create              Create the infrastructure structure
 
 Options:
   --project <diretório>     Directory containing the Compose file (services commands)
+  --live                    Follow logs continuously
 
 Examples:
   poddev doctor
   poddev infra up
   poddev infra status
+  poddev infra postgres logs
+  poddev infra postgres logs --live
   poddev services list --project ~/dev/poddev/infra
   poddev services check --project ~/dev/poddev/infra
   poddev project create meu-projeto --template java
@@ -92,15 +98,13 @@ command_infra() {
     local subcommand="${1:-}"
     shift || true
 
-    if (($# > 0)); then
-        echo "Unknown argument: $1" >&2
-        echo "Infra commands always use: $PODDEV_ROOT/infra" >&2
-        return 1
-    fi
-
     local project_dir="$PODDEV_ROOT/infra"
 
     if [[ "$subcommand" == "create" ]]; then
+        (($# == 0)) || {
+            echo "Unknown argument: $1" >&2
+            return 1
+        }
         poddev_infra_create
         return
     fi
@@ -112,14 +116,47 @@ command_infra() {
     }
 
     case "$subcommand" in
-        up)
-            poddev_infra_up "$project_dir"
+        up|down|status)
+            (($# == 0)) || {
+                echo "Unknown argument: $1" >&2
+                echo "Infra commands always use: $project_dir" >&2
+                return 1
+            }
+            case "$subcommand" in
+                up) poddev_infra_up "$project_dir" ;;
+                down) poddev_infra_down "$project_dir" ;;
+                status) poddev_infra_status "$project_dir" ;;
+            esac
             ;;
-        down)
-            poddev_infra_down "$project_dir"
-            ;;
-        status)
-            poddev_infra_status "$project_dir"
+        postgres|redis|rabbitmq)
+            local service="$subcommand"
+            local action="${1:-}"
+            shift || true
+            local live=false
+
+            [[ "$action" == "logs" ]] || {
+                echo "Unknown infra command: $service ${action:-}" >&2
+                return 1
+            }
+
+            while (($# > 0)); do
+                case "$1" in
+                    --live)
+                        [[ "$live" == false ]] || {
+                            echo "Option --live specified more than once." >&2
+                            return 1
+                        }
+                        live=true
+                        shift
+                        ;;
+                    *)
+                        echo "Unknown argument: $1" >&2
+                        return 1
+                        ;;
+                esac
+            done
+
+            poddev_infra_logs "$project_dir" "$service" "$live"
             ;;
         *)
             echo "Unknown infra subcommand: $subcommand" >&2
