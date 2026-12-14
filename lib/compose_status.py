@@ -44,34 +44,60 @@ def host_address(host_ip):
     return str(host_ip)
 
 
-def host_access_url(service, target, address, published, protocol):
-    """Build a useful URI for known web and infrastructure services."""
+def compose_labels(labels):
+    """Normalize Compose labels declared as a mapping or a list."""
+    if isinstance(labels, dict):
+        return labels
+
+    if isinstance(labels, list):
+        normalized = {}
+        for label in labels:
+            key, separator, value = str(label).partition("=")
+            normalized[key] = value if separator else ""
+        return normalized
+
+    return {}
+
+
+def host_access_url(service, target, address, published, protocol, labels=None):
+    """Build a URI using an explicit service label or conventional port defaults."""
     if protocol != "tcp":
         return None
 
-    service = service.lower().replace("_", "-")
     target = str(target)
     published = str(published)
+    labels = compose_labels(labels)
 
-    # Service-aware schemes take precedence over port-based web detection.
-    if service in {"postgres", "postgresql"} or target == "5432":
-        scheme = "postgresql"
-    elif service == "redis" or target == "6379":
-        scheme = "redis"
-    elif service in {"mysql", "mariadb"} or target == "3306":
-        scheme = "mysql"
-    elif service in {"mongodb", "mongo"} or target == "27017":
-        scheme = "mongodb"
-    elif service == "rabbitmq" and target == "5672":
-        scheme = "amqp"
-    elif service in {"pgadmin", "adminer", "grafana", "prometheus", "kibana"}:
-        scheme = "http"
-    elif published in {"443", "8443"}:
-        scheme = "https"
-    elif published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
-        scheme = "http"
+    # Explicit application protocol takes precedence over automatic detection.
+    scheme = labels.get(f"poddev.host-access.{target}")
+    if scheme is not None:
+        scheme = str(scheme).strip().lower()
+        if (
+            not scheme
+            or not scheme[0].isalpha()
+            or any(not (char.isalnum() or char in "+.-") for char in scheme)
+        ):
+            return None
     else:
-        return None
+        # Preserve well-known database connection schemes when their ports
+        # are published under a nonstandard host port.
+        service = service.lower().replace("_", "-")
+        if service in {"postgres", "postgresql"} or target == "5432":
+            scheme = "postgresql"
+        elif service == "redis" or target == "6379":
+            scheme = "redis"
+        elif service in {"mysql", "mariadb"} or target == "3306":
+            scheme = "mysql"
+        elif service in {"mongodb", "mongo"} or target == "27017":
+            scheme = "mongodb"
+        elif service == "rabbitmq" and target == "5672":
+            scheme = "amqp"
+        elif target in {"443", "8443"} or published in {"443", "8443"}:
+            scheme = "https"
+        elif target in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"} or published in {"80", "3000", "4173", "5000", "5050", "8000", "8080", "8081", "9000"}:
+            scheme = "http"
+        else:
+            return None
 
     return urlunsplit((scheme, f"{address}:{published}", "", "", ""))
 
@@ -159,13 +185,10 @@ def main():
             if not target:
                 continue
 
-            if service == "rabbitmq" and str(target) == "15672":
-                name = "RabbitMQ Management"
-            else:
-                name = known_service_names.get(
-                    service,
-                    service.replace("_", " ").replace("-", " "),
-                )
+            name = known_service_names.get(
+                service,
+                service.replace("_", " ").replace("-", " "),
+            )
 
             name = name.lower()
             endpoint = f"{service}:{target}"
@@ -189,6 +212,7 @@ def main():
                     address,
                     published,
                     protocol,
+                    definition.get("labels"),
                 )
                 host_access.append((name, host_endpoint, url))
 

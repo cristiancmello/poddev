@@ -349,6 +349,23 @@ Inside a Dev Container connected to this network, use service DNS names and thei
 | RabbitMQ | `rabbitmq` | 5672 |
 | RabbitMQ Management | `rabbitmq` | 15672 |
 
+Para que `poddev infra status` crie links para interfaces web publicadas em portas não convencionais, declare o esquema da aplicação em uma label do serviço. A chave usa a porta interna do container (target), não a porta publicada no host:
+
+```yaml
+services:
+  meu-servico:
+    ports:
+      - "127.0.0.1:15672:15672"
+    labels:
+      poddev.host-access.15672: "http"
+```
+
+Use `https` quando a aplicação oferecer HTTPS. A detecção automática de portas web convencionais continua funcionando; labels explícitas têm precedência. Serviços e portas sem esquema conhecido continuam sendo exibidos como texto, sem gerar links incorretos.
+
+To make `poddev infra status` create links for web interfaces published on nonstandard ports, declare the application scheme in a service label. The key uses the container's internal port (target), not the host-published port.
+
+Use `https` when the application serves HTTPS. Automatic detection for conventional web ports remains available, and explicit labels take precedence. Services and ports without a known scheme remain plain text rather than receiving potentially incorrect links.
+
 Exemplo de configuração:  
 Configuration example:
 
