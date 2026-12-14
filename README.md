@@ -153,6 +153,21 @@ The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It d
 O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados. A rede é externa ao Compose e gerenciada pelo `poddev`: `poddev infra up` a cria caso ainda não exista, mesmo quando não há serviços ativos no arquivo. Nesse cenário, o comando prepara somente a rede e não inicia containers. Quando há serviços configurados, o comando cria a rede (se necessário) e inicia os serviços.  
 The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes. The network is external to Compose and managed by `poddev`: `poddev infra up` creates it if it does not exist, even when there are no active services in the file. In that case, the command prepares only the network and does not start containers. When services are configured, the command creates the network if needed and starts the services.
 
+#### Preparação declarativa de volumes
+
+A preparação de permissões é opcional e declarada por volume no Compose, sem acoplamento a nomes ou imagens de serviços:
+
+```yaml
+volumes:
+  app_data:
+    labels:
+      poddev.volume.uid: "100"
+      poddev.volume.gid: "101"
+      poddev.volume.mode: "0700"
+```
+
+O PodDev aplica essas propriedades somente aos volumes que declaram as labels. A propriedade UID/GID é obrigatória quando a preparação é habilitada; o modo é opcional. Se houver alteração, os serviços da infraestrutura são reiniciados para que possam utilizar as permissões corrigidas. Volumes sem essas labels permanecem intocados. A rotina não remove dados e usa o namespace de usuário do Podman rootless. Informe UID/GID e modo somente quando souber quais permissões a aplicação exige.
+
 #### pgAdmin
 
 O template também inclui o pgAdmin para administrar o PostgreSQL pelo navegador. Antes de iniciar a infraestrutura, crie `infra/.env` (esse diretório é ignorado pelo Git) e defina uma senha forte:
