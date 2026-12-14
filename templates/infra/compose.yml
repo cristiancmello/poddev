@@ -79,6 +79,10 @@ volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
+    labels:
+      poddev.volume.uid: "100"
+      poddev.volume.gid: "101"
+      poddev.volume.mode: "0700"
   pgadmin_data:
 
 networks:
