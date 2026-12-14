@@ -110,11 +110,11 @@ poddev doctor
 
 ### Geral | General
 
-| Comando | Command | Descrição | Description |
+| Comando | Descrição / Description |
 |---|---|---|---|
-| `poddev help` | | Exibe a ajuda | Shows help |
-| `poddev version` | | Exibe a versão | Shows the version |
-| `poddev doctor` | | Verifica os pré-requisitos | Checks prerequisites |
+| `poddev help` | Exibe a ajuda / Shows help |
+| `poddev version` | Exibe a versão / Shows the version |
+| `poddev doctor` | Verifica os pré-requisitos / Checks prerequisites |
 
 ### Infraestrutura | Infrastructure
 
@@ -123,10 +123,10 @@ The `infra` commands always operate on the `infra/` directory inside the `poddev
 
 | Comando | Command | Descrição | Description |
 |---|---|---|---|
-| `poddev infra create` | | Cria a estrutura inicial | Creates the initial structure |
-| `poddev infra up` | | Inicia os serviços | Starts the services |
-| `poddev infra down` | | Para os serviços | Stops the services |
-| `poddev infra status` | | Exibe o estado dos serviços | Shows service status |
+| `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
+| `poddev infra up` | Inicia os serviços / Starts the services |
+| `poddev infra down` | Para os serviços / Stops the services |
+| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
 
 Para criar a estrutura inicial:  
 To create the initial structure:
@@ -148,8 +148,8 @@ The `services` commands inspect the Compose file in the current directory by def
 
 | Comando | Command | Descrição | Description |
 |---|---|---|---|
-| `poddev services list` | | Lista serviços e endpoints publicados | Lists services and published endpoints |
-| `poddev services check` | | Verifica a conectividade TCP | Checks TCP connectivity |
+| `poddev services list` | Lista serviços e endpoints publicados / Lists services and published endpoints |
+| `poddev services check` | Verifica a conectividade TCP / Checks TCP connectivity |
 
 Exemplo:  
 Example:
@@ -176,7 +176,7 @@ Currently available template:
 
 | Template | Descrição | Description |
 |---|---|---|
-| `java` | Ambiente Java baseado em Dev Containers | Java environment based on Dev Containers |
+| `java` | Ambiente Java baseado em Dev Containers / Java environment based on Dev Containers |
 
 ## 5. Organização | Layout
 
@@ -245,12 +245,12 @@ The Java template connects the Dev Container to the shared Podman network `dev-i
 Dentro de um Dev Container conectado a essa rede, use os nomes DNS dos serviços e suas portas internas.  
 Inside a Dev Container connected to this network, use service DNS names and their internal ports.
 
-| Serviço | Service | Host | Porta | Port |
+| Serviço / Service | Host | Porta / Port |
 |---|---|---|---:|---:|
-| PostgreSQL | PostgreSQL | `postgres` | 5432 | |
-| Redis | Redis | `redis` | 6379 | |
-| RabbitMQ | RabbitMQ | `rabbitmq` | 5672 | |
-| RabbitMQ Management | RabbitMQ Management | `rabbitmq` | 15672 | |
+| PostgreSQL | `postgres` | 5432 |
+| Redis | `redis` | 6379 |
+| RabbitMQ | `rabbitmq` | 5672 |
+| RabbitMQ Management | `rabbitmq` | 15672 |
 
 Exemplo de configuração:  
 Configuration example:
@@ -319,15 +319,15 @@ poddev services check --project infra
 
 ## 9. Roadmap
 
-| Módulo | Module | Responsabilidade | Responsibility | Estado | Status |
+| Módulo | Responsabilidade / Responsibility | Estado / Status |
 |---|---|---|---|---|---|
-| `environment` | | Validação do ambiente | Environment validation | Implementado | Implemented |
-| `compose` | | Integração com Podman Compose | Podman Compose integration | Implementado | Implemented |
-| `services` | | Descoberta e verificação de serviços | Service discovery and checks | Implementado | Implemented |
-| `infra` | | Gerenciamento da infraestrutura | Infrastructure management | Implementado | Implemented |
-| `projects` | | Criação de projetos por templates | Template-based project creation | Parcial | Partial |
-| `network` | | Gerenciamento de redes | Network management | Futuro | Planned |
-| `maintenance` | | Inspeção e manutenção de recursos | Resource inspection and maintenance | Futuro | Planned |
+| `environment` | Validação do ambiente / Environment validation | Implementado / Implemented |
+| `compose` | Integração com Podman Compose / Podman Compose integration | Implementado / Implemented |
+| `services` | Descoberta e verificação de serviços / Service discovery and checks | Implementado / Implemented |
+| `infra` | Gerenciamento da infraestrutura / Infrastructure management | Implementado / Implemented |
+| `projects` | Criação de projetos por templates / Template-based project creation | Parcial / Partial |
+| `network` | Gerenciamento de redes / Network management | Futuro / Planned |
+| `maintenance` | Inspeção e manutenção de recursos / Resource inspection and maintenance | Futuro / Planned |
 
 Próximas etapas incluem ampliar os templates, evoluir o gerenciamento de redes e definir a composição final da infraestrutura compartilhada.  
 Next steps include expanding templates, improving network management, and defining the final shared infrastructure stack.
