@@ -124,12 +124,12 @@ poddev doctor
 Os comandos `infra` sempre operam sobre o diretório `infra/` dentro da instalação do `poddev`.  
 The `infra` commands always operate on the `infra/` directory inside the `poddev` installation.
 
-Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a sintaxe YAML e a estrutura básica do Compose. Se o documento não for um mapeamento, se `services` estiver ausente, vazio ou inválido, o comando é interrompido antes de chamar o Podman Compose. O comando `validate` executa essa mesma validação sem alterar a infraestrutura.
+Antes de executar `ls`, `up`, `down`, `status` ou `logs`, o `poddev` valida a sintaxe YAML e a estrutura básica do Compose. O documento deve ser um mapeamento e `services` deve ser um mapeamento válido; ele pode estar vazio para permitir preparar apenas a rede compartilhada. O comando `validate` executa essa mesma validação sem alterar a infraestrutura.
 
 | Comando | Descrição / Description |
 |---|---|
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
-| `poddev infra up` | Inicia os serviços / Starts the services |
+| `poddev infra up` | Garante a rede compartilhada e inicia os serviços configurados / Ensures the shared network and starts configured services |
 | `poddev infra down` | Para os serviços / Stops the services |
 | `poddev infra ls` | Lista os serviços definidos no Compose / Lists services defined in Compose |\n| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
 | `poddev infra validate` | Valida a sintaxe YAML e inspeciona os serviços ativos / Validates YAML syntax and inspects active services |
@@ -146,8 +146,8 @@ poddev infra create
 O comando cria `infra/compose.yml` a partir de `templates/infra/compose.yml`. Ele não inicia containers. Diretórios existentes não são sobrescritos.  
 The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It does not start containers. Existing directories are not overwritten.
 
-O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados.  
-The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes.
+O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados. A rede é externa ao Compose e gerenciada pelo `poddev`: `poddev infra up` a cria caso ainda não exista, mesmo quando não há serviços ativos no arquivo. Nesse cenário, o comando prepara somente a rede e não inicia containers. Quando há serviços configurados, o comando cria a rede (se necessário) e inicia os serviços.  
+The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes. The network is external to Compose and managed by `poddev`: `poddev infra up` creates it if it does not exist, even when there are no active services in the file. In that case, the command prepares only the network and does not start containers. When services are configured, the command creates the network if needed and starts the services.
 
 #### Exemplo de healthcheck | Healthcheck example
 
