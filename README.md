@@ -126,7 +126,7 @@ The `infra` commands always operate on the `infra/` directory inside the `poddev
 | `poddev infra create` | Cria a estrutura inicial / Creates the initial structure |
 | `poddev infra up` | Inicia os serviços / Starts the services |
 | `poddev infra down` | Para os serviços / Stops the services |
-| `poddev infra status` | Exibe o estado dos serviços / Shows service status |
+| `poddev infra status` | Exibe o estado dos serviços / Shows service status |\n| `poddev infra validate` | Valida a sintaxe YAML do Compose / Validates Compose YAML syntax |
 | `poddev infra <service> logs` | Exibe os últimos 100 logs do serviço / Shows the last 100 service log lines |
 | `poddev infra <service> logs --live` | Acompanha os logs em tempo real / Follows service logs in real time |
 
