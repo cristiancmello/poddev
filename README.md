@@ -141,6 +141,30 @@ The command creates `infra/compose.yml` from `templates/infra/compose.yml`. It d
 O template disponibiliza PostgreSQL, Redis e RabbitMQ na rede compartilhada `poddev-infra`, utilizada pelo template Java. Os dados são persistidos em volumes nomeados.  
 The template provides PostgreSQL, Redis, and RabbitMQ on the shared `poddev-infra` network used by the Java template. Data is persisted in named volumes.
 
+#### Exemplo de healthcheck | Healthcheck example
+
+Você pode adicionar outros serviços ao Compose e definir um `healthcheck` para que o `poddev infra status` consiga exibir se estão saudáveis. Por exemplo, um Nginx:  
+You can add other services to Compose and define a `healthcheck` so that `poddev infra status` can report whether they are healthy. For example, Nginx:
+
+```yaml
+services:
+  nginx:
+    image: docker.io/library/nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - poddev-infra
+```
+
+O teste faz uma requisição HTTP local ao próprio Nginx. Se ela falhar após as tentativas configuradas, o container será marcado como `UNHEALTHY`. O serviço também precisa estar conectado à rede `poddev-infra` para ser acessível pelos Dev Containers.  
+The check makes a local HTTP request to Nginx itself. If it fails after the configured retries, the container is marked as `UNHEALTHY`. The service must also be connected to the `poddev-infra` network to be reachable from Dev Containers.
+
 ### Serviços | Services
 
 Os comandos `services` consultam o Compose do diretório atual por padrão. Use `--project` para informar outro diretório.  
