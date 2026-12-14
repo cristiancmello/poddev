@@ -174,7 +174,7 @@ The project directory is created inside the current directory. The Java template
 Template disponível atualmente:  
 Currently available template:
 
-| Template | Descrição | Description |
+| Template | Descrição / Description |
 |---|---|
 | `java` | Ambiente Java baseado em Dev Containers / Java environment based on Dev Containers |
 
