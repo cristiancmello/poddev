@@ -90,7 +90,14 @@ if not isinstance(config, dict):
     print("[ERROR]   Compose document must be a YAML mapping.", file=sys.stderr)
     sys.exit(1)
 
-services = config.get("services")
+if "services" not in config:
+    print(
+        "[ERROR]   Invalid Compose structure: top-level 'services' is required.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+services = config["services"]
 # YAML parses an empty "services:" section as None. Treat it as an empty
 # mapping so network-only Compose projects remain valid for poddev.
 if services is None:
