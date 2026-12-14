@@ -101,9 +101,9 @@ elif not services:
 # This is heuristic; comments that match this shape may still be ordinary comments.
 import re
 
-services_header = re.compile(r"^(?P<comment># ?)?services\\s*:\\s*(?:#.*)?$")
-service_key = re.compile(r"^  # ([A-Za-z0-9_.-]+)\\s*:\\s*(?:#.*)?$")
-commented_service_key = re.compile(r"^#   ([A-Za-z0-9_.-]+)\\s*:\\s*(?:#.*)?$")
+services_header = re.compile(r"^(?P<comment># ?)?services\s*:\s*(?:#.*)?$")
+service_key = re.compile(r"^  # ([A-Za-z0-9_.-]+)\s*:\s*(?:#.*)?$")
+commented_service_key = re.compile(r"^#   ([A-Za-z0-9_.-]+)\s*:\s*(?:#.*)?$")
 
 in_services = False
 commented_header = False
