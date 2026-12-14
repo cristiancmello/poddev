@@ -127,7 +127,7 @@ The `infra` commands always operate on the `infra/` directory inside the `poddev
 | `poddev infra up` | Inicia os serviços / Starts the services |
 | `poddev infra down` | Para os serviços / Stops the services |
 | `poddev infra status` | Exibe o estado dos serviços / Shows service status |
-| `poddev infra validate` | Valida a sintaxe YAML do Compose / Validates Compose YAML syntax |
+| `poddev infra validate` | Valida a sintaxe YAML e inspeciona os serviços ativos / Validates YAML syntax and inspects active services |
 | `poddev infra <service> logs` | Exibe os últimos 100 logs do serviço / Shows the last 100 service log lines |
 | `poddev infra <service> logs --live` | Acompanha os logs em tempo real / Follows service logs in real time |
 
@@ -333,6 +333,10 @@ Validate the infrastructure YAML syntax:
 ```bash
 poddev infra validate
 ```
+
+Além da sintaxe, a validação verifica se existe um mapeamento `services` válido e avisa quando não há serviços ativos. Também lista possíveis definições de serviços comentadas dentro da seção `services`. Essa identificação é heurística: comentários que se parecem com nomes de serviços podem aparecer na lista, sem serem necessariamente definições Compose válidas.
+
+In addition to syntax, validation checks for a valid `services` mapping and warns when no active services are present. It also lists possible commented service definitions inside the `services` section. This detection is heuristic: comments that resemble service names may be listed even when they are not valid Compose definitions.
 
 Valide também a configuração interpretada pelo Podman Compose:  
 Also validate the configuration interpreted by Podman Compose:
