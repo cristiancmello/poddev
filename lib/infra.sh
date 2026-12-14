@@ -117,7 +117,7 @@ for key, volume in (config.get("volumes") or {}).items():
         ' bash "$mountpoint" "$uid" "$gid" "$mode")" || return 1
 
         if [[ "$changed" == "changed" ]]; then
-            echo "Prepared volume $volume_name (UID:GID $uid:$gid${mode:+, mode $mode})."
+            echo "Prepared volume ${volume_name} (UID:GID ${uid}:${gid}, mode ${mode})."
             changed_any=true
         fi
     done <<< "$volume_specs"
