@@ -18,6 +18,19 @@ services:
     networks:
       - poddev-infra
 
+  pgadmin:
+    image: docker.io/dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@poddev.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Defina PGADMIN_DEFAULT_PASSWORD em infra/.env}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin:U
+    networks:
+      - poddev-infra
+
   redis:
     image: docker.io/library/redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
@@ -56,6 +69,7 @@ volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
+  pgadmin_data:
 
 networks:
   poddev-infra:
