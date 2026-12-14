@@ -38,7 +38,7 @@ Exemplos:
   poddev infra up
   poddev infra status
   poddev services list --project ~/dev/poddev/infra
-  poddev services check --project ~/dev/poddev/shared-infra
+  poddev services check --project ~/dev/poddev/infra
   poddev project create meu-projeto --template java
 HELP
 }
@@ -94,22 +94,24 @@ command_infra() {
 
     if (($# > 0)); then
         echo "Argumento desconhecido: $1" >&2
-        echo "Os comandos infra sempre utilizam: $PODDEV_ROOT/shared-infra" >&2
+        echo "Os comandos infra sempre utilizam: $PODDEV_ROOT/infra" >&2
         return 1
     fi
 
-    local project_dir="$PODDEV_ROOT/shared-infra"
+    local project_dir="$PODDEV_ROOT/infra"
+
+    if [[ "$subcommand" == "create" ]]; then
+        poddev_infra_create
+        return
+    fi
 
     [[ -d "$project_dir" ]] || {
-        echo "Infraestrutura compartilhada não encontrada: $project_dir" >&2
-        echo "Execute: poddev shared-infra create" >&2
+        echo "Infraestrutura não encontrada: $project_dir" >&2
+        echo "Execute: poddev infra create" >&2
         return 1
     }
 
     case "$subcommand" in
-        create)
-            poddev_infra_create
-            ;;
         up)
             poddev_infra_up "$project_dir"
             ;;
