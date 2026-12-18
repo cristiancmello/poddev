@@ -1,0 +1,34 @@
+# Histórico persistente entre rebuilds do container
+export HISTFILE="$HOME/commandhistory/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE SHARE_HISTORY EXTENDED_HISTORY
+
+# Autocomplete e destaque de sintaxe
+autoload -Uz compinit && compinit -C
+
+[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# fzf: Ctrl+R (histórico), Ctrl+T (arquivos), Alt+C (diretórios)
+[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+[ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+
+# Ctrl+Left/Right: mover o cursor por palavra
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;5C' forward-word
+
+# Aliases úteis
+alias ll='ls -lah --color=auto'
+alias la='ls -A --color=auto'
+alias cat='bat --paging=never'
+alias reload='exec zsh'
+alias gs='git status'
+alias gl='git log --oneline --graph --decorate -15'
+
+# Prompt simples e legível
+autoload -U colors && colors
+PROMPT='%F{cyan}%~%f %(?.%F{green}❯.%F{red}❯)%f '
+
+export BAT_THEME="ansi"
+export BAT_PAGER="less -R"
